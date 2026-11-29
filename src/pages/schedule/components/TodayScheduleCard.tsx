@@ -6,6 +6,7 @@ import { Schedule } from "../../../types/schedule";
 
 type TodayScheduleCardProps = {
   schedules: Schedule[];
+  onToggleDone: (id: number) => void;
 };
 
 const priorityBadges = {
@@ -14,7 +15,7 @@ const priorityBadges = {
   low: { label: "낮음", color: "gray" },
 } as const;
 
-function TodayScheduleCard({ schedules }: TodayScheduleCardProps) {
+function TodayScheduleCard({ schedules, onToggleDone }: TodayScheduleCardProps) {
   return (
     <ScheduleCard
       title="오늘 일정"
@@ -25,13 +26,13 @@ function TodayScheduleCard({ schedules }: TodayScheduleCardProps) {
       }
       background="light"
     >
-      <ul className="mt-[18px] flex flex-col gap-4">
+      <ul className="scrollbar-thin -mr-3 mt-[18px] flex max-h-[107px] flex-col gap-4 overflow-y-auto pr-2">
         {schedules.map((schedule) => {
           const badge = priorityBadges[schedule.priority];
 
           return (
             <li key={schedule.id} className="flex h-[25px] items-center text-caption font-medium">
-              <Checkbox checked={schedule.done} />
+              <Checkbox checked={schedule.done} onClick={() => onToggleDone(schedule.id)} />
 
               <span
                 className={`ml-[15px] truncate ${
