@@ -1,7 +1,7 @@
 export type MaterialFileType = "pdf" | "txt";
 
 export type HomeMaterial = {
-  id: number;
+  id: string;
   type: MaterialFileType;
   name: string;
   size: string;
