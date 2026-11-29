@@ -4,11 +4,18 @@ import FormField from "../../../components/FormField";
 import Input from "../../../components/Input";
 import Button from "../../../components/Button";
 import { ReactComponent as CalendarAddOnIcon } from "../../../assets/icons/calendar-add-on.svg";
-import { Priority } from "../../../types/schedule";
+import { NewSchedule, Priority } from "../../../types/schedule";
 import PriorityPicker from "./PriorityPicker";
 
+type ScheduleAddCardProps = {
+  defaultDate: string;
+  onAdd: (schedule: NewSchedule) => void;
+};
 
-function ScheduleAddCard() {
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+const timePattern = /^\d{2}:\d{2}$/;
+
+function ScheduleAddCard({ defaultDate, onAdd }: ScheduleAddCardProps) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -16,6 +23,38 @@ function ScheduleAddCard() {
   const [priority, setPriority] = useState<Priority>("medium");
   const [repeat, setRepeat] = useState("");
   const [end, setEnd] = useState("");
+
+  const isTitleValid = title.trim() !== "";
+  const isDateValid = date === "" || datePattern.test(date);
+  const isTimeValid = time === "" || timePattern.test(time);
+  const isDueDateValid = dueDate === "" || datePattern.test(dueDate);
+  const canSave = isTitleValid && isDateValid && isTimeValid && isDueDateValid;
+
+  const resetForm = () => {
+    setTitle("");
+    setDate("");
+    setTime("");
+    setDueDate("");
+    setPriority("medium");
+    setRepeat("");
+    setEnd("");
+  };
+
+  const handleSave = () => {
+    if (!canSave) return;
+
+    onAdd({
+      title: title.trim(),
+      date: date || defaultDate,
+      time: time || undefined,
+      dueDate: dueDate || undefined,
+      priority,
+      repeat: repeat || undefined,
+      repeatEnd: end || undefined,
+    });
+
+    resetForm();
+  };
 
   return (
     <ScheduleCard
@@ -60,7 +99,9 @@ function ScheduleAddCard() {
       </div>
 
       <div className="absolute inset-x-9 bottom-7">
-        <Button fullWidth>일정 저장하기</Button>
+        <Button fullWidth disabled={!canSave} onClick={handleSave}>
+          일정 저장하기
+        </Button>
       </div>
     </ScheduleCard>
   );

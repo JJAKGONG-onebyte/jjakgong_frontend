@@ -7,6 +7,7 @@ type HomeCardProps = {
   titleClassName?: string;
   background: "blue" | "pink" | "light";
   showMore?: boolean;
+  onMoreClick?: () => void;
   children?: ReactNode;
 };
 
@@ -22,6 +23,7 @@ function HomeCard({
   titleClassName = "text-neutral-10",
   background,
   showMore = false,
+  onMoreClick,
   children,
 }: HomeCardProps) {
   return (
@@ -35,7 +37,11 @@ function HomeCard({
         </h2>
 
         {showMore && (
-          <button type="button" className="flex items-center text-caption font-medium text-neutral-60">
+          <button
+            type="button"
+            onClick={onMoreClick}
+            className="flex items-center text-caption font-medium text-neutral-60"
+          >
             더보기
             <span className="flex h-5 w-5 items-center justify-center">
               <ChevronDownIcon className="h-1.5 w-2.5 -rotate-90" />

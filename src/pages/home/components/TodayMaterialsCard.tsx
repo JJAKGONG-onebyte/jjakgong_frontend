@@ -7,6 +7,8 @@ import { HomeMaterial } from "../../../types/home";
 
 type TodayMaterialsCardProps = {
   materials: HomeMaterial[];
+  onMoreClick: () => void;
+  onUploadClick: () => void;
 };
 
 const badgeStyles = {
@@ -14,7 +16,7 @@ const badgeStyles = {
   txt: "bg-primary-10",
 };
 
-function TodayMaterialsCard({ materials }: TodayMaterialsCardProps) {
+function TodayMaterialsCard({ materials, onMoreClick, onUploadClick }: TodayMaterialsCardProps) {
   return (
     <HomeCard
       title="오늘의 학습 자료"
@@ -25,11 +27,11 @@ function TodayMaterialsCard({ materials }: TodayMaterialsCardProps) {
       }
       background="blue"
       showMore
+      onMoreClick={onMoreClick}
     >
       <ul className="mt-5 flex flex-col gap-4">
         {materials.map((material) => (
           <li key={material.id}>
-            {/* TODO: 클릭하면 자료 상세로 이동 */}
             <button
               type="button"
               className="flex h-20 w-full items-center gap-[15px] rounded-[10px] border-2 border-neutral-90 bg-neutral-100 px-[13px] text-left"
@@ -56,11 +58,11 @@ function TodayMaterialsCard({ materials }: TodayMaterialsCardProps) {
       </ul>
 
       <div className="absolute inset-x-9 bottom-7">
-        {/* TODO: 학습 자료 업로드 페이지로 이동 */}
         <Button
           variant="white"
           fullWidth
           icon={<AddCircleIcon className="h-[15px] w-[15px] text-primary-10" />}
+          onClick={onUploadClick}
         >
           학습 자료 업로드 하기
         </Button>
