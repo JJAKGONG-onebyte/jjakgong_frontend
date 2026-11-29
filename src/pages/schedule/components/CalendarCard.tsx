@@ -11,7 +11,7 @@ type CalendarCardProps = {
 
 const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
 
-const gridColumns = "grid grid-cols-[repeat(6,163px)_1fr]";
+const gridColumns = "grid grid-cols-[repeat(6,minmax(0,163fr))_minmax(0,143fr)]";
 
 function getWeeks(year: number, month: number) {
   const firstWeekday = new Date(year, month - 1, 1).getDay(); // 1일의 요일 (0 = 일요일)
