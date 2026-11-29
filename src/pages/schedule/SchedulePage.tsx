@@ -7,6 +7,7 @@ import RepeatScopeModal from "./components/RepeatScopeModal";
 import DeleteScheduleModal from "./components/DeleteScheduleModal";
 import EmptyScheduleModal from "./components/EmptyScheduleModal";
 import { scheduleMockData as mock } from "./data/scheduleMockData";
+import { navigateToMenu } from "../../utils/navigation";
 
 function SchedulePage() {
   const todaySchedules = mock.schedules.filter((schedule) => schedule.date === mock.today);
@@ -18,8 +19,8 @@ function SchedulePage() {
   };
 
   return (
-    // TODO: 라우터 도입 후 메뉴 이동 연결
-    <MainLayout activeMenu="일정 관리" onMenuClick={() => {}} userName={mock.userName}>
+    // 라우터 도입 전 임시 이동 (utils/navigation.ts)
+    <MainLayout activeMenu="일정 관리" onMenuClick={navigateToMenu} userName={mock.userName}>
       <div className="pt-[9px]">
         <h1 className="text-base font-bold text-neutral-10">일정 관리</h1>
 

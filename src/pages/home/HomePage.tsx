@@ -7,14 +7,13 @@ import TodayStudyTimeCard from "./components/TodayStudyTimeCard";
 import StreakCard from "./components/StreakCard";
 import RecentRecordsCard from "./components/RecentRecordsCard";
 import { homeMockData as mock } from "./data/homeMockData";
-import { navigateToMenu } from "../../utils/navigation";
+import { navigateTo, navigateToMenu } from "../../utils/navigation";
 import StartLearningModal, { getLearningPath } from "../learning/components/StartLearningModal";
 
 function HomePage() {
   const [showStartModal, setShowStartModal] = useState(false);
 
   return (
-    // 라우터 도입 전 임시 이동 (utils/navigation.ts)
     <MainLayout activeMenu="홈" onMenuClick={navigateToMenu} userName={mock.userName}>
       <div className="pt-[9px]">
         <div className="h-[203px]">
@@ -23,7 +22,11 @@ function HomePage() {
 
         <div className="mt-9 grid grid-cols-3 gap-[30px]">
           <div className="h-[720px]">
-            <TodayMaterialsCard materials={mock.materials} />
+            <TodayMaterialsCard
+              materials={mock.materials}
+              onMoreClick={() => navigateTo("/materials")}
+              onUploadClick={() => navigateTo("/materials")}
+            />
           </div>
 
           <div className="h-[720px]">
@@ -44,11 +47,9 @@ function HomePage() {
         </div>
       </div>
 
-      {/* 학습 시작 팝업 (#19) */}
       <StartLearningModal
         open={showStartModal}
         onClose={() => setShowStartModal(false)}
-        // TODO: 선택한 자료/시간/웹캠 설정을 학습 세션 생성 API로 보내기
         onStart={(options) => {
           window.location.href = getLearningPath(options);
         }}

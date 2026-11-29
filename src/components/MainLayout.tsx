@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
+import { logout } from "../utils/navigation";
 
 type MainLayoutProps = {
   children: ReactNode;
@@ -10,7 +11,7 @@ type MainLayoutProps = {
   onLogout?: () => void;
 };
 
-function MainLayout({ children, activeMenu, onMenuClick, userName, onLogout }: MainLayoutProps) {
+function MainLayout({ children, activeMenu, onMenuClick, userName, onLogout = logout }: MainLayoutProps) {
   return (
     <div className="flex h-screen bg-primary-90">
       <Sidebar activeMenu={activeMenu} onMenuClick={onMenuClick} onLogout={onLogout} />
