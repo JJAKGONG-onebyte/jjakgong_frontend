@@ -4,7 +4,7 @@ import UploadDropzone from "./components/UploadDropzone";
 import MaterialTable from "./components/MaterialTable";
 import SelectedMaterialBanner from "./components/SelectedMaterialBanner";
 import DeleteMaterialModal from "./components/DeleteMaterialModal";
-import { MaterialItem, useMaterials } from "./hooks/useMaterials";
+import { MaterialItem, useMaterials } from "../../contexts/MaterialsContext";
 import { materialsMockData as mock } from "./data/materialsMockData";
 import { navigateToMenu } from "../../utils/navigation";
 

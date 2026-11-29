@@ -1,7 +1,7 @@
 import { KeyboardEvent, MutableRefObject, useEffect, useRef, useState } from "react";
 import Button from "../../../components/Button";
 import CheckCircle from "../../../components/CheckCircle";
-import { MaterialItem, splitExtension } from "../hooks/useMaterials";
+import { MaterialItem, splitExtension } from "../../../contexts/MaterialsContext";
 
 type MaterialTableProps = {
   materials: MaterialItem[];

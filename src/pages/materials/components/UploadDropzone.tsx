@@ -1,11 +1,11 @@
 import { ChangeEvent, DragEvent, useRef, useState } from "react";
 import Button from "../../../components/Button";
 import { ReactComponent as UploadIcon } from "../../../assets/icons/upload.svg";
-import { ACCEPTED_EXTENSIONS, MAX_FILE_SIZE_MB } from "../hooks/useMaterials";
+import { ACCEPTED_EXTENSIONS, MAX_FILE_SIZE_MB, UploadResult } from "../../../contexts/MaterialsContext";
 
 type UploadDropzoneProps = {
-  /** 고른 파일들을 올리고, 실패한 파일의 안내 문구 목록을 돌려준다. */
-  onUpload: (files: File[]) => Promise<string[]>;
+  /** 고른 파일들을 올리고, 결과(올라간 ID · 실패 안내)를 돌려준다. */
+  onUpload: (files: File[]) => Promise<UploadResult>;
 };
 
 function UploadDropzone({ onUpload }: UploadDropzoneProps) {
@@ -21,7 +21,7 @@ function UploadDropzone({ onUpload }: UploadDropzoneProps) {
     setUploading(true);
     setErrors([]);
     try {
-      setErrors(await onUpload(files));
+      setErrors((await onUpload(files)).errors);
     } finally {
       setUploading(false);
     }

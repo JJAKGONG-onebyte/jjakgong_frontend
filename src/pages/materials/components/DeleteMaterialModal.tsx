@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Modal from "../../../components/Modal";
 import Button from "../../../components/Button";
-import { MaterialItem } from "../hooks/useMaterials";
+import { MaterialItem } from "../../../contexts/MaterialsContext";
 
 type DeleteMaterialModalProps = {
   material: MaterialItem | null; // null이면 닫힘

@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   deleteMaterialFile,
   listMaterialFiles,
   renameMaterialFile,
   saveMaterialFile,
   StoredMaterialInfo,
-} from "../../../services/materialFileStore";
+} from "../services/materialFileStore";
 
 export type MaterialItem = StoredMaterialInfo;
+
+export type UploadResult = {
+  uploadedIds: string[];
+  errors: string[];
+};
 
 // 업로드 규칙
 export const ACCEPTED_EXTENSIONS = [".pdf", ".txt"];
@@ -55,11 +60,28 @@ export function splitExtension(name: string) {
   return dot > 0 ? { base: name.slice(0, dot), ext: name.slice(dot) } : { base: name, ext: "" };
 }
 
+type MaterialsContextValue = {
+  materials: MaterialItem[];
+  loading: boolean;
+  selectedId: string | null;
+  selectedMaterial: MaterialItem | null;
+  /** 여러 파일을 올린다. 올라간 자료 ID와 실패한 파일의 안내 문구를 돌려준다. */
+  upload: (files: File[]) => Promise<UploadResult>;
+  remove: (id: string) => Promise<void>;
+  rename: (id: string, name: string) => Promise<void>;
+  /** "이번 학습에 사용" 선택/해제 */
+  toggleSelect: (id: string) => void;
+};
+
+const MaterialsContext = createContext<MaterialsContextValue | null>(null);
+
 /**
- * 학습 자료 목록 · 업로드 · 삭제 · 이름 변경 · 선택을 관리한다.
+ * 학습 자료 목록 · 업로드 · 삭제 · 이름 변경 · 선택을 앱 전체에서 함께 쓰는 상태.
+ * 학습 자료 관리 페이지, 학습 시작 팝업, 홈 '오늘의 학습 자료' 카드가 같은 목록을 본다.
  * 파일은 services/materialFileStore(IndexedDB)에 저장된다.
+ * TODO(백엔드 연동): materialFileStore 함수들만 API 호출로 바꾸면 된다.
  */
-export function useMaterials() {
+export function MaterialsProvider({ children }: { children: ReactNode }) {
   const [materials, setMaterials] = useState<MaterialItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(loadSelectedId);
@@ -82,9 +104,9 @@ export function useMaterials() {
     refresh();
   }, [refresh]);
 
-  /** 여러 파일을 올린다. 실패한 파일의 안내 문구 목록을 돌려준다. */
   const upload = useCallback(
-    async (files: File[]): Promise<string[]> => {
+    async (files: File[]): Promise<UploadResult> => {
+      const uploadedIds: string[] = [];
       const errors: string[] = [];
       for (const file of files) {
         const error = validateMaterialFile(file);
@@ -93,13 +115,13 @@ export function useMaterials() {
           continue;
         }
         try {
-          await saveMaterialFile(file);
+          uploadedIds.push(await saveMaterialFile(file));
         } catch {
           errors.push(`${file.name}: 저장하지 못했어요. 시크릿 모드 등 저장소를 쓸 수 없는 환경인지 확인해주세요.`);
         }
       }
       await refresh();
-      return errors;
+      return { uploadedIds, errors };
     },
     [refresh]
   );
@@ -129,7 +151,19 @@ export function useMaterials() {
     });
   }, []);
 
-  const selectedMaterial = materials.find((m) => m.id === selectedId) ?? null;
+  const value = useMemo(() => {
+    const selectedMaterial = materials.find((m) => m.id === selectedId) ?? null;
+    return { materials, loading, selectedId, selectedMaterial, upload, remove, rename, toggleSelect };
+  }, [materials, loading, selectedId, upload, remove, rename, toggleSelect]);
 
-  return { materials, loading, selectedId, selectedMaterial, upload, remove, rename, toggleSelect };
+  return <MaterialsContext.Provider value={value}>{children}</MaterialsContext.Provider>;
+}
+
+/** 어느 화면에서든 학습 자료 목록을 읽고 바꿀 때 사용 */
+export function useMaterials() {
+  const context = useContext(MaterialsContext);
+  if (!context) {
+    throw new Error("useMaterials는 MaterialsProvider 안에서만 사용할 수 있어요.");
+  }
+  return context;
 }
