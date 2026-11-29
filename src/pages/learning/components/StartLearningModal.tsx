@@ -4,10 +4,10 @@ import Button from "../../../components/Button";
 import Switch from "../../../components/Switch";
 import CheckIcon from "../../../components/CheckIcon";
 import { loadStudySettings } from "../../settings/data/studySettings";
-import { startLearningMockMaterials, webcamPermissionLabel } from "../data/startLearningMockData";
-import type { LearningMode, StudyMaterial } from "../../../types/learning";
+import { webcamPermissionLabel } from "../data/startLearningMockData";
+import type { LearningMode } from "../../../types/learning";
 import { formatFileSize } from "../../../utils/formatFileSize";
-import { saveMaterialFile } from "../../../services/materialFileStore";
+import { ACCEPTED_EXTENSIONS, useMaterials } from "../../../contexts/MaterialsContext";
 
 export type StartLearningOptions = {
   materialId: string | null; // null = 자료 없이 학습
@@ -134,8 +134,9 @@ function ToggleRow({ children, checked, onToggle, ariaLabel }: {
 }
 
 function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps) {
-  const [materials, setMaterials] = useState<StudyMaterial[]>(startLearningMockMaterials);
-  const [materialId, setMaterialId] = useState<string | null>(startLearningMockMaterials[0]?.id ?? null);
+  // 자료 목록은 학습 자료 관리 페이지와 같은 목록 (contexts/MaterialsContext)
+  const { materials, selectedId, upload } = useMaterials();
+  const [materialId, setMaterialId] = useState<string | null>(selectedId);
   const [useTimer, setUseTimer] = useState(true);
   const [studyMinutes, setStudyMinutes] = useState(50);
   const [mode, setMode] = useState<LearningMode>("video");
@@ -147,6 +148,10 @@ function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps)
     const settings = loadStudySettings();
     setStudyMinutes(settings.studyMinutes);
     setWebcamTracking(settings.webcamTracking);
+    // 학습 자료 관리 페이지에서 "이번 학습에 사용"으로 고른 자료를 기본 선택
+    setMaterialId(selectedId);
+    if (selectedId === null) setMode("video");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -160,15 +165,10 @@ function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps)
   const handleUpload = async (file: File | undefined) => {
     if (!file) return;
     setUploadError(null);
-    try {
-      // 업로드 API 연동 전: 브라우저 저장소에 보관하고 그 ID로 목록에 추가
-      const id = await saveMaterialFile(file);
-      const newMaterial: StudyMaterial = { id, name: file.name, size: formatFileSize(file.size) };
-      setMaterials((prev) => [...prev, newMaterial]);
-      setMaterialId(id);
-    } catch {
-      setUploadError("자료를 저장하지 못했어요. 브라우저 저장소를 쓸 수 없는 환경(시크릿 모드 등)인지 확인해주세요.");
-    }
+    // 학습 자료 관리 페이지와 같은 목록에 올라가고, 올라간 자료를 바로 선택
+    const { uploadedIds, errors } = await upload([file]);
+    if (errors.length > 0) setUploadError(errors[0]);
+    if (uploadedIds[0]) setMaterialId(uploadedIds[0]);
   };
 
   return (
@@ -192,7 +192,7 @@ function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps)
               key={material.id}
               selected={materialId === material.id}
               label={material.name}
-              size={material.size}
+              size={formatFileSize(material.size)}
               onClick={() => selectMaterial(material.id)}
             />
           ))}
@@ -204,7 +204,7 @@ function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps)
             자료 업로드
             <input
               type="file"
-              accept=".pdf,.txt"
+              accept={ACCEPTED_EXTENSIONS.join(",")}
               className="sr-only"
               onChange={(e) => {
                 handleUpload(e.target.files?.[0]);
