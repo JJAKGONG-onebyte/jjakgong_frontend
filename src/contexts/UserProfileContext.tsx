@@ -48,6 +48,8 @@ type UserProfileContextValue = {
   updateNickname: (nickname: string) => void;
   /** 아이템 착용/해제. 같은 종류는 하나만 (액세서리는 여러 개) */
   toggleEquip: (itemId: string) => void;
+  /** 캐릭터 바꾸기 (짝이 / 꽁이) — 회원가입 캐릭터 선택 등에서 사용 */
+  setCharacterId: (characterId: CharacterId) => void;
 };
 
 const UserProfileContext = createContext<UserProfileContextValue | null>(null);
@@ -93,7 +95,15 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
     [update]
   );
 
-  const value = useMemo(() => ({ profile, updateNickname, toggleEquip }), [profile, updateNickname, toggleEquip]);
+  const setCharacterId = useCallback(
+    (characterId: CharacterId) => update((prev) => ({ ...prev, characterId })),
+    [update]
+  );
+
+  const value = useMemo(
+    () => ({ profile, updateNickname, toggleEquip, setCharacterId }),
+    [profile, updateNickname, toggleEquip, setCharacterId]
+  );
 
   return <UserProfileContext.Provider value={value}>{children}</UserProfileContext.Provider>;
 }
