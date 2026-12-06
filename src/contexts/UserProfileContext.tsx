@@ -56,6 +56,8 @@ type UserProfileContextValue = {
   toggleEquip: (itemId: string) => void;
   /** 캐릭터 설정 화면의 [저장하기]: 착용 아이템 · 색상을 한 번에 저장 */
   saveAppearance: (appearance: Pick<UserProfile, "equippedItemIds" | "characterColor">) => void;
+  /** 캐릭터 바꾸기 (짝이 / 꽁이) — 회원가입 캐릭터 선택 등에서 사용 */
+  setCharacterId: (characterId: CharacterId) => void;
 };
 
 const UserProfileContext = createContext<UserProfileContextValue | null>(null);
@@ -91,9 +93,14 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
     [update]
   );
 
+  const setCharacterId = useCallback(
+    (characterId: CharacterId) => update((prev) => ({ ...prev, characterId })),
+    [update]
+  );
+
   const value = useMemo(
-    () => ({ profile, updateNickname, toggleEquip, saveAppearance }),
-    [profile, updateNickname, toggleEquip, saveAppearance]
+    () => ({ profile, updateNickname, toggleEquip, saveAppearance, setCharacterId }),
+    [profile, updateNickname, toggleEquip, saveAppearance, setCharacterId]
   );
 
   return <UserProfileContext.Provider value={value}>{children}</UserProfileContext.Provider>;

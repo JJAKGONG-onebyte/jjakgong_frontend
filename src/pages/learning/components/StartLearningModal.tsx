@@ -8,6 +8,7 @@ import { webcamPermissionLabel } from "../data/startLearningMockData";
 import type { LearningMode } from "../../../types/learning";
 import { formatFileSize } from "../../../utils/formatFileSize";
 import { ACCEPTED_EXTENSIONS, useMaterials } from "../../../contexts/MaterialsContext";
+import { useCharacter } from "../hooks/useCharacter";
 
 export type StartLearningOptions = {
   materialId: string | null; // null = 자료 없이 학습
@@ -134,6 +135,7 @@ function ToggleRow({ children, checked, onToggle, ariaLabel }: {
 }
 
 function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps) {
+  const character = useCharacter();
   // 자료 목록은 학습 자료 관리 페이지와 같은 목록 (contexts/MaterialsContext)
   const { materials, selectedId, upload } = useMaterials();
   const [materialId, setMaterialId] = useState<string | null>(selectedId);
@@ -246,9 +248,9 @@ function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps)
                 <span className="absolute left-1/2 top-[23px] h-[63px] w-[102px] -translate-x-1/2 rounded-[5px] border border-primary-10 bg-gradient-to-l from-primary-10 from-[39.904%] to-sec-80 opacity-70" />
                 <span className="absolute left-1/2 top-[10px] h-[76px] w-[77px] -translate-x-1/2 overflow-hidden">
                   <img
-                    src="/assets/learning/mode-video-character.png"
+                    src={character.modeVideo.src}
                     alt=""
-                    className="absolute left-[6.53%] top-[3.69%] h-[134.87%] w-[88.84%] max-w-none"
+                    className={character.modeVideo.className}
                   />
                 </span>
               </>

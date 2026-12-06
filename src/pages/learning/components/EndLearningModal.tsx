@@ -1,5 +1,6 @@
 import Modal from "../../../components/Modal";
 import Button from "../../../components/Button";
+import { useCharacter } from "../hooks/useCharacter";
 
 export type LearningSummary = {
   sessionTime: string;
@@ -16,6 +17,7 @@ type EndLearningModalProps = {
 };
 
 function EndLearningModal({ open, summary, onContinue, onEnd }: EndLearningModalProps) {
+  const character = useCharacter();
   const rows = [
     { label: "이번 학습 시간", value: summary.sessionTime },
     { label: "풀이 결과", value: summary.quizResult },
@@ -31,9 +33,9 @@ function EndLearningModal({ open, summary, onContinue, onEnd }: EndLearningModal
       <div className="mt-2 flex items-start justify-center">
         <div className="h-[169px] w-[153px] shrink-0 overflow-hidden">
           <img
-            src="/assets/learning/jjaki-good.png"
-            alt="짝이"
-            className="h-[120.94%] w-full max-w-none -translate-y-[0.12%] drop-shadow-[0_0_10px_#FFC3EA]"
+            src={character.good.src}
+            alt={character.name}
+            className={`${character.good.className} drop-shadow-[0_0_10px_#FFC3EA]`}
           />
         </div>
 
