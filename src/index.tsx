@@ -4,15 +4,18 @@ import "./index.css";
 import App from "./App";
 import { StudySettingsProvider } from "./contexts/StudySettingsContext";
 import { MaterialsProvider } from "./contexts/MaterialsContext";
+import { UserProfileProvider } from "./contexts/UserProfileContext";
 
 const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 
 root.render(
   <React.StrictMode>
-    <StudySettingsProvider>
-      <MaterialsProvider>
-        <App />
-      </MaterialsProvider>
-    </StudySettingsProvider>
+    <UserProfileProvider>
+      <StudySettingsProvider>
+        <MaterialsProvider>
+          <App />
+        </MaterialsProvider>
+      </StudySettingsProvider>
+    </UserProfileProvider>
   </React.StrictMode>
 );
