@@ -68,7 +68,8 @@ function App() {
     return <SchedulePage />;
   }
 
-  return <LearningPageA />;
+  // 그 외 주소(/ 포함)는 홈으로
+  return <HomePage />;
 }
 
 export default App;

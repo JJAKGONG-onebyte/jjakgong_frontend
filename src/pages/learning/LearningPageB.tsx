@@ -6,6 +6,7 @@ import CharacterReactionCard from "./components/CharacterReactionCard";
 import AiChatPanel from "./components/AiChatPanel";
 import { useCharacterReaction } from "./hooks/useCharacterReaction";
 import { useSelectedMaterial } from "./hooks/useSelectedMaterial";
+import { useCharacter } from "./hooks/useCharacter";
 import { learningPageAMockData as mock } from "./data/learningMockData";
 import { getLearningPath } from "./components/StartLearningModal";
 import PdfViewer from "./components/PdfViewer";
@@ -15,6 +16,7 @@ import type { LearningMode } from "../../types/learning";
 const goToMaterialSelect = () => window.location.assign("/start");
 
 function LearningPageB() {
+  const character = useCharacter();
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [mode, setMode] = useState<LearningMode>("material");
   const [showEndModal, setShowEndModal] = useState(false);
@@ -33,9 +35,9 @@ function LearningPageB() {
         <div className="flex shrink-0 items-center gap-3">
           <div className="flex shrink-0 items-center gap-2">
             <img
-              src="/assets/learning/character-head.png"
+              src={character.head.src}
               alt=""
-              className="h-[29px] w-[28px]"
+              className={character.head.className}
             />
             <img
               src="/assets/learning/jjakgong-logo.png"
@@ -120,8 +122,8 @@ function LearningPageB() {
           {/* 캐릭터 */}
           <section className="relative h-[150px] overflow-hidden rounded-[12px] border-[4px] border-[#DCE4FF] bg-gradient-to-b from-[#2B52FF] to-[#FFC3EA] shadow-[0_0_8px_#2B52FF60] lg:h-[120px] lg:shrink-0">
             <img
-              src="/assets/learning/character-image.png"
-              alt="짝공 캐릭터"
+              src={character.scene}
+              alt={`${character.name} 캐릭터`}
               className="h-full w-full object-cover"
             />
 
