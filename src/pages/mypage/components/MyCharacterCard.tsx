@@ -1,4 +1,5 @@
 import Button from "../../../components/Button";
+import ExpBar from "./ExpBar";
 
 type MyCharacterCardProps = {
   name: string;
@@ -20,20 +21,7 @@ function MyCharacterCard({ name, image, level, progressPercent, minutesToNextLev
         <p className="text-body font-bold text-neutral-10">
           {name} · Lv.{level}
         </p>
-        {/* 경험치 바 */}
-        <div
-          role="progressbar"
-          aria-label="다음 레벨까지 진행도"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          className="mt-3 h-10 w-full overflow-hidden rounded-full border-2 border-primary-10 bg-neutral-90"
-        >
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-primary-10 from-35% to-sec-80"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
+        <ExpBar percent={percent} className="mt-3" />
         <p className="mt-3 text-caption text-primary-10">다음 레벨까지 남은 학습 시간 {minutesToNextLevel}분</p>
       </div>
 
