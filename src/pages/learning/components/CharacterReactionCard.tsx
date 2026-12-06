@@ -3,40 +3,35 @@ import type {
   CharacterReactionFeedback,
   CharacterReactionType,
 } from "../../../types/learning";
+import { useCharacter } from "../hooks/useCharacter";
 
 type ReactionMeta = {
   title: string;
-  image: string; // 상태별 캐릭터 표정 (?, !, zZ, ♪ 등 포함)
   // 감지 반응만 버튼이 있다. secondary = 잘못 감지됐다고 알림, primary = 확인
   actions?: { secondary: string; primary: string };
   alert?: boolean; // 사용자의 응답이 필요한 경고성 반응 (스크린리더가 바로 읽음)
 };
 
-const IMAGE_DIR = "/assets/learning/reactions";
-
-// Figma "12 캐릭터 반응 상태 (학습 중 반응)" 기준
+// Figma "12 캐릭터 반응 상태 (학습 중 반응)" 기준. 표정 이미지는 캐릭터별로 useCharacter().reactions
 const REACTION_META: Record<CharacterReactionType, ReactionMeta> = {
-  start: { title: "학습 시작", image: `${IMAGE_DIR}/start.png` },
+  start: { title: "학습 시작" },
   away: {
     title: "자리 이탈",
-    image: `${IMAGE_DIR}/away.png`,
     actions: { secondary: "자리에 있었어", primary: "돌아왔어!" },
     alert: true,
   },
   gaze: {
     title: "시선 이탈",
-    image: `${IMAGE_DIR}/gaze.png`,
     actions: { secondary: "화면을 보고 있었어", primary: "지금 볼게!" },
     alert: true,
   },
   drowsy: {
     title: "졸음 감지",
-    image: `${IMAGE_DIR}/drowsy.png`,
     actions: { secondary: "아직 집중하고 있었어", primary: "다시 집중할게!" },
     alert: true,
   },
-  break: { title: "휴식 권유", image: `${IMAGE_DIR}/break.png` },
-  complete: { title: "학습 완료", image: `${IMAGE_DIR}/complete.png` },
+  break: { title: "휴식 권유" },
+  complete: { title: "학습 완료" },
 };
 
 type CharacterReactionCardProps = {
@@ -49,6 +44,7 @@ type CharacterReactionCardProps = {
 // 학습 중 캐릭터 반응 알림 카드.
 // 반응이 바뀔 때 등장 효과가 다시 나오도록 쓰는 쪽에서 key={reaction.id} 를 넘긴다.
 function CharacterReactionCard({ reaction, onDismiss, onFeedback, className = "" }: CharacterReactionCardProps) {
+  const character = useCharacter();
   if (!reaction) return null;
 
   const meta = REACTION_META[reaction.type];
@@ -70,7 +66,7 @@ function CharacterReactionCard({ reaction, onDismiss, onFeedback, className = ""
       </div>
 
       <div className="mt-3 flex items-center gap-5">
-        <img src={meta.image} alt="" className="h-[49px] w-auto shrink-0" />
+        <img src={character.reactions[reaction.type]} alt="" className="h-[49px] w-auto shrink-0" />
 
         <p className="min-w-0 flex-1 rounded-[5px] border border-primary-10 bg-gradient-to-b from-white to-gradient-3 px-3 py-[7px] text-center text-[14px] font-bold text-primary-10">
           {reaction.message}
