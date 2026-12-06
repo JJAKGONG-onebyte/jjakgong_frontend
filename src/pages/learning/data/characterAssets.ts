@@ -1,12 +1,5 @@
-import type { CharacterReactionType } from "../types/learning";
-
-export type CharacterId = "jjaki" | "kkongi";
-
-export const DEFAULT_CHARACTER_ID: CharacterId = "jjaki";
-
-// 회원가입(초기 캐릭터 선택)에서 고른 캐릭터를 저장하는 키.
-// 지금은 localStorage에 두고, 회원 정보 API가 생기면 load/save 함수만 바꾸면 된다.
-export const CHARACTER_STORAGE_KEY = "jjakgong:characterId";
+import type { CharacterReactionType } from "../../../types/learning";
+import type { CharacterId } from "../../../contexts/UserProfileContext";
 
 type CharacterImage = {
   src: string;
@@ -64,29 +57,5 @@ export const CHARACTERS: Record<CharacterId, CharacterAssets> = {
   },
 };
 
-const isCharacterId = (value: unknown): value is CharacterId =>
+export const isCharacterId = (value: unknown): value is CharacterId =>
   typeof value === "string" && value in CHARACTERS;
-
-export function loadCharacterId(): CharacterId {
-  try {
-    const saved = window.localStorage.getItem(CHARACTER_STORAGE_KEY);
-    return isCharacterId(saved) ? saved : DEFAULT_CHARACTER_ID;
-  } catch {
-    return DEFAULT_CHARACTER_ID;
-  }
-}
-
-// 초기 캐릭터 선택의 "가입하기"에서 호출한다 (예: saveCharacterId("kkongi"))
-export function saveCharacterId(id: CharacterId) {
-  try {
-    window.localStorage.setItem(CHARACTER_STORAGE_KEY, id);
-  } catch {
-    // 저장이 막힌 환경(시크릿 모드 등)에서는 기본 캐릭터로 동작
-  }
-}
-
-// 개발용: 주소에 ?character=kkongi 를 붙이면 그 캐릭터로 저장하고 보여준다
-export function applyCharacterFromUrl(): void {
-  const fromUrl = new URLSearchParams(window.location.search).get("character");
-  if (isCharacterId(fromUrl)) saveCharacterId(fromUrl);
-}
