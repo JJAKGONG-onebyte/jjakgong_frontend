@@ -1,10 +1,17 @@
 import jjakiImage from "../../../assets/characters/jjaki.png";
 import kkongiImage from "../../../assets/characters/kkongi.png";
+import jjakiFrontImage from "../../../assets/characters/jjaki-front.png";
 import type { CharacterId } from "../../../contexts/UserProfileContext";
 
-export const CHARACTERS: Record<CharacterId, { name: string; image: string }> = {
-  jjaki: { name: "짝이", image: jjakiImage },
-  kkongi: { name: "꽁이", image: kkongiImage },
+// image = 얼굴이 크게 나온 그림 (마이페이지)
+// fullBody = 정면 전신 그림 (캐릭터 설정 미리보기), fullBodyAspect = 그 그림의 가로/세로 비율
+// TODO(디자인): 꽁이 정면 전신 그림 받으면 교체
+export const CHARACTERS: Record<
+  CharacterId,
+  { name: string; image: string; fullBody: string; fullBodyAspect: string }
+> = {
+  jjaki: { name: "짝이", image: jjakiImage, fullBody: jjakiFrontImage, fullBodyAspect: "300 / 456" },
+  kkongi: { name: "꽁이", image: kkongiImage, fullBody: kkongiImage, fullBodyAspect: "243 / 283" },
 };
 
 // 캐릭터 성장 정보 (학습 기록 API 연동 전 임시값)

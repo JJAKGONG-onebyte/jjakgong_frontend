@@ -5,6 +5,7 @@ export const MENU_PATHS: Record<string, string> = {
   "일정 관리": "/schedules",
   "학습 설정": "/settings",
   "학습 자료 관리": "/materials",
+  "캐릭터 설정": "/character",
 };
 
 // 주소로 바로 이동
