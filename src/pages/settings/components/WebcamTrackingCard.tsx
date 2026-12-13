@@ -1,14 +1,27 @@
 import { useState } from "react";
 import Switch from "../../../components/Switch";
+import SegmentedToggle from "../../../components/SegmentedToggle";
+import { STRICTNESS_OPTIONS, Strictness } from "../data/studySettings";
 import SettingsCard from "./SettingsCard";
 import { ReactComponent as FocusCamIcon } from "../../../assets/icons/ar-on-you.svg";
 
 type WebcamTrackingCardProps = {
   enabled: boolean;
   onChange: (enabled: boolean) => void;
+  /** 캐릭터 이름 (짝이 / 꽁이) */
+  characterName: string;
+  strictness: Strictness;
+  onStrictnessChange: (strictness: Strictness) => void;
 };
 
-function WebcamTrackingCard({ enabled, onChange }: WebcamTrackingCardProps) {
+function WebcamTrackingCard({
+  enabled,
+  onChange,
+  characterName,
+  strictness,
+  onStrictnessChange,
+}: WebcamTrackingCardProps) {
+  const strictnessOption = STRICTNESS_OPTIONS.find((o) => o.value === strictness) ?? STRICTNESS_OPTIONS[1];
   const [error, setError] = useState<string | null>(null);
   const [requesting, setRequesting] = useState(false);
 
@@ -45,6 +58,27 @@ function WebcamTrackingCard({ enabled, onChange }: WebcamTrackingCardProps) {
       <div className="mt-5 flex items-center justify-between gap-4">
         <span className="text-small font-normal text-neutral-10">웹캠 집중 트래킹 접근 권한</span>
         <Switch checked={enabled} onClick={handleToggle} ariaLabel="웹캠 집중 트래킹 접근 권한" />
+      </div>
+
+      {/* 캐릭터 단속 강도: 웹캠 트래킹을 켰을 때만 의미가 있어서 꺼지면 흐리게 */}
+      <div className={`mt-6 border-t border-neutral-90 pt-6 transition-opacity ${enabled ? "" : "opacity-50"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <span className="text-small font-normal text-neutral-10">{characterName} 단속 강도</span>
+          <div className={enabled ? "" : "pointer-events-none"} aria-disabled={!enabled}>
+            <SegmentedToggle
+              size="lg"
+              options={STRICTNESS_OPTIONS.map((o) => o.label)}
+              value={strictnessOption.label}
+              onChange={(label) => {
+                const next = STRICTNESS_OPTIONS.find((o) => o.label === label);
+                if (next) onStrictnessChange(next.value);
+              }}
+            />
+          </div>
+        </div>
+        <p className="mt-3 text-caption text-neutral-60">
+          {enabled ? strictnessOption.description : "웹캠 집중 트래킹을 켜면 설정할 수 있어요."}
+        </p>
       </div>
 
       {error ? (

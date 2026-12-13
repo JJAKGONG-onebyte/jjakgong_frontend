@@ -1,9 +1,19 @@
 export type TimerMode = "study" | "break";
 
+/** 캐릭터 단속 강도: 집중이 흐트러졌을 때 캐릭터가 얼마나 자주 알려줄지 */
+export type Strictness = "loose" | "normal" | "strict";
+
+export const STRICTNESS_OPTIONS: { value: Strictness; label: string; description: string }[] = [
+  { value: "loose", label: "느슨", description: "오래 자리를 비우거나 졸 때만 알려줘요." },
+  { value: "normal", label: "보통", description: "집중이 흐트러지면 알려줘요." },
+  { value: "strict", label: "엄격", description: "조금만 딴짓해도 바로 알려줘요." },
+];
+
 export type StudySettings = {
   studyMinutes: number;
   breakMinutes: number;
   webcamTracking: boolean;
+  strictness: Strictness;
 };
 
 // 모드별 설정 범위와 기본값
@@ -19,6 +29,7 @@ export const DEFAULT_SETTINGS: StudySettings = {
   studyMinutes: TIMER_CONFIG.study.defaultMinutes,
   breakMinutes: TIMER_CONFIG.break.defaultMinutes,
   webcamTracking: true,
+  strictness: "normal",
 };
 
 export const clampMinutes = (mode: TimerMode, minutes: number) => {
@@ -39,6 +50,9 @@ export function loadStudySettings(): StudySettings {
       studyMinutes: clampMinutes("study", parsed.studyMinutes ?? DEFAULT_SETTINGS.studyMinutes),
       breakMinutes: clampMinutes("break", parsed.breakMinutes ?? DEFAULT_SETTINGS.breakMinutes),
       webcamTracking: parsed.webcamTracking ?? DEFAULT_SETTINGS.webcamTracking,
+      strictness: STRICTNESS_OPTIONS.some((o) => o.value === parsed.strictness)
+        ? (parsed.strictness as Strictness)
+        : DEFAULT_SETTINGS.strictness,
     };
   } catch {
     return DEFAULT_SETTINGS;
