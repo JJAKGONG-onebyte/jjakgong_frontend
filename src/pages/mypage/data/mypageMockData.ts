@@ -1,17 +1,13 @@
 import jjakiImage from "../../../assets/characters/jjaki.png";
 import kkongiImage from "../../../assets/characters/kkongi.png";
-import jjakiFrontImage from "../../../assets/characters/jjaki-front.png";
 import type { CharacterId } from "../../../contexts/UserProfileContext";
 
 // image = 얼굴이 크게 나온 그림 (마이페이지)
-// fullBody = 정면 전신 그림 (캐릭터 설정 미리보기), fullBodyAspect = 그 그림의 가로/세로 비율
-// TODO(디자인): 꽁이 정면 전신 그림 받으면 교체
-export const CHARACTERS: Record<
-  CharacterId,
-  { name: string; image: string; fullBody: string; fullBodyAspect: string }
-> = {
-  jjaki: { name: "짝이", image: jjakiImage, fullBody: jjakiFrontImage, fullBodyAspect: "300 / 456" },
-  kkongi: { name: "꽁이", image: kkongiImage, fullBody: kkongiImage, fullBodyAspect: "243 / 283" },
+// bodySize = 색상별 정면 전신 그림의 원본 크기(px). 입히는 그림(1477×1983)과 같은 배율로 내보낸 그림이라
+//   이 크기 그대로 발바닥(아래)을 맞추고 가운데에 두면 아이템 위치가 맞는다. (그림 → character/data/characterColors.ts)
+export const CHARACTERS: Record<CharacterId, { name: string; image: string; bodySize: { width: number; height: number } }> = {
+  jjaki: { name: "짝이", image: jjakiImage, bodySize: { width: 1236, height: 1878 } },
+  kkongi: { name: "꽁이", image: kkongiImage, bodySize: { width: 1417, height: 1661 } },
 };
 
 // 캐릭터 성장 정보 (학습 기록 API 연동 전 임시값)

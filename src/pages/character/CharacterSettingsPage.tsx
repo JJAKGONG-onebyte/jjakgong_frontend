@@ -4,7 +4,6 @@ import Button from "../../components/Button";
 import CategoryTabs from "./components/CategoryTabs";
 import CharacterPreview from "./components/CharacterPreview";
 import ColorPalette from "./components/ColorPalette";
-import { getCharacterColor } from "./data/characterColors";
 import ItemGrid from "../mypage/components/ItemGrid";
 import ExpBar from "../mypage/components/ExpBar";
 import { useUserProfile } from "../../contexts/UserProfileContext";
@@ -21,7 +20,11 @@ function CharacterSettingsPage() {
 
   // 저장하기 전까지는 미리보기에서만 바뀐다
   const [draftIds, setDraftIds] = useState(profile.equippedItemIds);
-  const [tabKey, setTabKey] = useState(ITEM_TABS[0].key);
+  // 마이페이지에서 아이템을 눌러 오면 ?tab=<탭> 으로 그 탭부터 보여줌
+  const [tabKey, setTabKey] = useState(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("tab");
+    return ITEM_TABS.some((t) => t.key === fromUrl) ? (fromUrl as string) : ITEM_TABS[0].key;
+  });
   const [draftColor, setDraftColor] = useState(profile.characterColor);
   const [saved, setSaved] = useState(false);
 
@@ -45,8 +48,6 @@ function CharacterSettingsPage() {
     draftColor !== profile.characterColor ||
     draftIds.length !== profile.equippedItemIds.length ||
     draftIds.some((id) => !profile.equippedItemIds.includes(id));
-  // 고른 색 그림이 있으면 그걸로, 없으면 기본 그림으로 미리보기
-  const previewImage = getCharacterColor(draftColor).image ?? character.fullBody;
 
   return (
     <MainLayout activeMenu="캐릭터 설정" onMenuClick={navigateToMenu}>
@@ -57,7 +58,12 @@ function CharacterSettingsPage() {
         <section className="flex flex-col items-center rounded-[15px] bg-neutral-100 px-[38px] py-7 shadow-50">
           <p className="text-small text-neutral-70">미리보기</p>
           <div className="mt-5 w-full">
-            <CharacterPreview baseImage={previewImage} baseAspect={character.fullBodyAspect} equippedIds={draftIds} bubbleText={BUBBLE_TEXT} />
+            <CharacterPreview
+              characterId={profile.characterId}
+              colorId={draftColor}
+              equippedIds={draftIds}
+              bubbleText={BUBBLE_TEXT}
+            />
           </div>
           <p className="mt-6 text-body font-bold text-neutral-10">
             {character.name} · Lv.{growth.level}

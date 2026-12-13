@@ -1,11 +1,23 @@
+import type { CharacterId } from "../../../contexts/UserProfileContext";
+import jjakiBlue from "../../../assets/characters/jjaki-front.png";
+import jjakiRed from "../../../assets/characters/colors/jjaki-red.png";
+import jjakiOrange from "../../../assets/characters/colors/jjaki-orange.png";
+import jjakiYellow from "../../../assets/characters/colors/jjaki-yellow.png";
+import jjakiGreen from "../../../assets/characters/colors/jjaki-green.png";
+import jjakiPurple from "../../../assets/characters/colors/jjaki-purple.png";
+import jjakiPink from "../../../assets/characters/colors/jjaki-pink.png";
+import kkongiBlue from "../../../assets/characters/colors/kkongi-blue.png";
+import kkongiRed from "../../../assets/characters/colors/kkongi-red.png";
+import kkongiOrange from "../../../assets/characters/colors/kkongi-orange.png";
+import kkongiYellow from "../../../assets/characters/colors/kkongi-yellow.png";
+import kkongiGreen from "../../../assets/characters/colors/kkongi-green.png";
+import kkongiPurple from "../../../assets/characters/colors/kkongi-purple.png";
+
 // 캐릭터 몸 색상 팔레트 (피그마 색상 시안 기준)
-// image: 그 색 캐릭터 전신 그림 → src/assets/characters/colors/ 에 넣고 여기 연결
-// TODO(디자인): 색상별 전신 그림 받으면 image 채우기 (없으면 기본 그림으로 미리보기)
 export type CharacterColor = {
   id: string;
   label: string;
   swatch: string; // 팔레트 동그라미 색
-  image?: string;
 };
 
 export const CHARACTER_COLORS: CharacterColor[] = [
@@ -22,4 +34,32 @@ export const DEFAULT_COLOR_ID = "blue";
 
 export function getCharacterColor(id: string): CharacterColor {
   return CHARACTER_COLORS.find((c) => c.id === id) ?? CHARACTER_COLORS[0];
+}
+
+// 캐릭터 · 색상별 정면 전신 그림
+// TODO(디자인): 꽁이 분홍 그림 받으면 추가 (없으면 파랑으로 보여줌)
+const COLOR_IMAGES: Record<CharacterId, Record<string, string>> = {
+  jjaki: {
+    blue: jjakiBlue,
+    red: jjakiRed,
+    orange: jjakiOrange,
+    yellow: jjakiYellow,
+    green: jjakiGreen,
+    purple: jjakiPurple,
+    pink: jjakiPink,
+  },
+  kkongi: {
+    blue: kkongiBlue,
+    red: kkongiRed,
+    orange: kkongiOrange,
+    yellow: kkongiYellow,
+    green: kkongiGreen,
+    purple: kkongiPurple,
+  },
+};
+
+/** 그 캐릭터 · 색상의 전신 그림 (그 색 그림이 없으면 파랑) */
+export function getCharacterBodyImage(characterId: CharacterId, colorId: string): string {
+  const images = COLOR_IMAGES[characterId];
+  return images[colorId] ?? images[DEFAULT_COLOR_ID];
 }
