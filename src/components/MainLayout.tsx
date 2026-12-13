@@ -22,8 +22,14 @@ function MainLayout({ children, activeMenu, onMenuClick, userName, onLogout = lo
 
       {/* TopBar와 내용이 같은 스크롤 상자 안에 → 오른쪽 끝이 항상 맞음 */}
       <div className="flex-1 min-w-0 overflow-y-auto [scrollbar-gutter:stable]">
-        {/* 이름을 누르면 마이페이지로 */}
-        <TopBar userName={profile.nickname || userName || ""} onUserClick={() => navigateTo("/mypage")} />
+        {/* 이름을 누르면 마이페이지 / 로그아웃 메뉴 */}
+        <TopBar
+          userName={profile.nickname || userName || ""}
+          menuItems={[
+            { label: "마이페이지", onClick: () => navigateTo("/mypage") },
+            { label: "로그아웃", onClick: onLogout },
+          ]}
+        />
 
         <main className="pl-7 pr-10 pb-7">{children}</main>
       </div>
