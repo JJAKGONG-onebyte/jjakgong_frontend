@@ -1,11 +1,13 @@
+import { useState } from "react";
 import ScheduleCard from "./ScheduleCard";
 import { ReactComponent as CalendarMonthIcon } from "../../../assets/icons/calendar-month.svg";
+import { ReactComponent as ChevronDownIcon } from "../../../assets/icons/chevron-down.svg";
 import { Schedule } from "../../../types/schedule";
 
 type CalendarCardProps = {
-  year: number;
-  month: number; // 1 ~ 12
-  today: string; // "2026-10-08"
+  initialYear: number;
+  initialMonth: number;
+  today: string;
   schedules: Schedule[];
 };
 
@@ -13,15 +15,19 @@ const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
 
 const gridColumns = "grid grid-cols-[repeat(6,minmax(0,163fr))_minmax(0,143fr)]";
 
+const CALENDAR_HEIGHT = 545;
+const DAY_NUMBER_HEIGHT = 37;
+const CHIP_SLOT_HEIGHT = 23;
+
 function getWeeks(year: number, month: number) {
-  const firstWeekday = new Date(year, month - 1, 1).getDay(); // 1일의 요일 (0 = 일요일)
-  const lastDate = new Date(year, month, 0).getDate(); // 이번 달 마지막 날짜
+  const firstWeekday = new Date(year, month - 1, 1).getDay();
+  const lastDate = new Date(year, month, 0).getDate();
 
   const cells: (number | null)[] = [
-    ...Array(firstWeekday).fill(null), // 1일 앞 빈칸
-    ...Array.from({ length: lastDate }, (_, i) => i + 1), // 1 ~ 마지막 날
+    ...Array(firstWeekday).fill(null),
+    ...Array.from({ length: lastDate }, (_, i) => i + 1),
   ];
-  while (cells.length % 7 !== 0) cells.push(null); // 마지막 주 뒤 빈칸
+  while (cells.length % 7 !== 0) cells.push(null);
 
   const weeks: (number | null)[][] = [];
   for (let i = 0; i < cells.length; i += 7) {
@@ -41,8 +47,19 @@ function getChipStyle(schedule: Schedule) {
   return "border border-neutral-70 bg-neutral-100 text-neutral-60";
 }
 
-function CalendarCard({ year, month, today, schedules }: CalendarCardProps) {
-  const weeks = getWeeks(year, month);
+function CalendarCard({ initialYear, initialMonth, today, schedules }: CalendarCardProps) {
+  const [viewYear, setViewYear] = useState(initialYear);
+  const [viewMonth, setViewMonth] = useState(initialMonth);
+
+  const moveMonth = (diff: number) => {
+    const next = new Date(viewYear, viewMonth - 1 + diff, 1);
+    setViewYear(next.getFullYear());
+    setViewMonth(next.getMonth() + 1);
+  };
+
+  const weeks = getWeeks(viewYear, viewMonth);
+  const rowHeight = CALENDAR_HEIGHT / weeks.length;
+  const maxChips = Math.floor((rowHeight - DAY_NUMBER_HEIGHT + 5) / CHIP_SLOT_HEIGHT);
 
   return (
     <ScheduleCard
@@ -53,7 +70,28 @@ function CalendarCard({ year, month, today, schedules }: CalendarCardProps) {
         </span>
       }
       background="light"
-      headerRight={<p className="-mr-[7px] text-base font-bold text-primary-10">{month}월</p>}
+      headerRight={
+        <div className="-mr-[7px] flex items-center gap-2">
+          <span className="text-small text-neutral-60">{viewYear}년</span>
+          <button
+            type="button"
+            aria-label="이전 달"
+            onClick={() => moveMonth(-1)}
+            className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-primary-90"
+          >
+            <ChevronDownIcon className="h-[9px] w-[14px] rotate-90" />
+          </button>
+          <p className="min-w-[63px] text-center text-base font-bold text-primary-10">{viewMonth}월</p>
+          <button
+            type="button"
+            aria-label="다음 달"
+            onClick={() => moveMonth(1)}
+            className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-primary-90"
+          >
+            <ChevronDownIcon className="h-[9px] w-[14px] -rotate-90" />
+          </button>
+        </div>
+      }
     >
       <div className="-mx-1.5">
         <div
@@ -75,15 +113,20 @@ function CalendarCard({ year, month, today, schedules }: CalendarCardProps) {
           {weeks.map((week, weekIndex) => (
             <div
               key={weekIndex}
-              className={`${gridColumns} h-[109px] border-b border-neutral-90 last:border-b-0`}
+              className={`${gridColumns} border-b border-neutral-90 last:border-b-0`}
+              style={{ height: rowHeight }}
             >
               {week.map((day, dayIndex) => {
-                if (day === null) return <div key={dayIndex} />; // 빈칸
+                if (day === null) return <div key={dayIndex} />;
 
-                const dateString = toDateString(year, month, day);
+                const dateString = toDateString(viewYear, viewMonth, day);
                 const isToday = dateString === today;
                 const isWeekend = dayIndex === 0 || dayIndex === 6;
                 const daySchedules = schedules.filter((schedule) => schedule.date === dateString);
+
+                const isOverflow = daySchedules.length > maxChips;
+                const visibleSchedules = isOverflow ? daySchedules.slice(0, maxChips - 1) : daySchedules;
+                const hiddenCount = daySchedules.length - visibleSchedules.length;
 
                 return (
                   <div key={dayIndex} className="min-w-0 px-1.5 pt-px">
@@ -98,7 +141,7 @@ function CalendarCard({ year, month, today, schedules }: CalendarCardProps) {
                     )}
 
                     <ul className="mt-0.5 flex flex-col gap-[5px]">
-                      {daySchedules.map((schedule) => (
+                      {visibleSchedules.map((schedule) => (
                         <li
                           key={schedule.id}
                           className={`h-[18px] truncate rounded-full px-2 text-center text-caption font-bold leading-[18px] ${getChipStyle(schedule)}`}
@@ -106,6 +149,11 @@ function CalendarCard({ year, month, today, schedules }: CalendarCardProps) {
                           {schedule.title}
                         </li>
                       ))}
+                      {isOverflow && (
+                        <li className="h-[18px] pl-2 text-caption font-medium leading-[18px] text-neutral-60">
+                          +{hiddenCount}개
+                        </li>
+                      )}
                     </ul>
                   </div>
                 );

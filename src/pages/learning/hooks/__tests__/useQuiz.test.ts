@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { useQuiz } from "../useQuiz";
 import { QuizError, generateQuiz, gradeQuiz } from "../../../../services/quizService";
 import type { QuizQuestion } from "../../../../types/learning";
+import { loadQuizResult } from "../../data/quizResult";
 
 jest.mock("../../../../services/quizService", () => {
   const actual = jest.requireActual("../../../../services/quizService");
@@ -17,6 +18,7 @@ const lastKind = (items: { kind: string }[]) => items[items.length - 1]?.kind;
 beforeEach(() => {
   mockGenerate.mockReset();
   mockGrade.mockReset();
+  sessionStorage.clear();
 });
 
 test("자료가 없으면 문제를 만들 수 없다", async () => {
@@ -107,4 +109,30 @@ test("채점 요청이 실패하면 다시 제출할 수 있다", async () => {
   await act(() => result.current.generate());
   await act(() => result.current.submit("프로세스"));
   expect(result.current.items[0]).toMatchObject({ kind: "question", submitting: false, submitFailed: true });
+});
+
+test("채점될 때마다 학습 종료 요약용 정답·오답 수가 쌓인다", async () => {
+  mockGenerate.mockResolvedValue(question);
+  mockGrade
+    .mockResolvedValueOnce({ correct: true, correctAnswer: "프로세스", explanation: "" })
+    .mockResolvedValueOnce({ correct: false, correctAnswer: "프로세스", explanation: "" });
+  const { result } = renderHook(() => useQuiz("m1"));
+
+  await act(() => result.current.generate());
+  await act(() => result.current.submit("프로세스"));
+  await act(() => result.current.generate());
+  await act(() => result.current.submit("스레드"));
+
+  expect(loadQuizResult()).toEqual({ correct: 1, wrong: 1 });
+});
+
+test("채점 요청이 실패하면 세지 않는다", async () => {
+  mockGenerate.mockResolvedValue(question);
+  mockGrade.mockRejectedValueOnce(new Error("network"));
+  const { result } = renderHook(() => useQuiz("m1"));
+
+  await act(() => result.current.generate());
+  await act(() => result.current.submit("프로세스"));
+
+  expect(loadQuizResult()).toEqual({ correct: 0, wrong: 0 });
 });

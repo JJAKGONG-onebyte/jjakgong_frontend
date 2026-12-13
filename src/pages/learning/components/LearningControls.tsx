@@ -1,54 +1,57 @@
+import type { ReactNode } from "react";
+import type { LearningSession } from "../hooks/useLearningSession";
 
-import React from "react";
+type LearningControlsProps = {
+  session: LearningSession;
+  /** "학습 자료 보기" 버튼 (영상 통화형에만 있음). 없으면 버튼을 그리지 않는다 */
+  onShowMaterial?: () => void;
+};
 
-interface LearningControlsProps {
-  cameraEnabled: boolean;
-  onToggleCamera: () => void;
-  onShowMaterial: () => void;
-  onRest: () => void;
-  onEndLearning: () => void;
+const baseButton = "h-[50px] w-full rounded-full text-[16px] sm:w-[199px] lg:h-[60px] lg:text-[18px]";
+const outlineButton = `${baseButton} border border-[#797980] bg-[#F8F9FA] disabled:cursor-not-allowed disabled:opacity-50`;
+
+function ControlButton({
+  children,
+  className = outlineButton,
+  ...props
+}: {
+  children: ReactNode;
+  onClick: () => void;
+  className?: string;
+  disabled?: boolean;
+  title?: string;
+}) {
+  return (
+    <button type="button" className={className} {...props}>
+      {children}
+    </button>
+  );
 }
 
-function LearningControls({
-  cameraEnabled,
-  onToggleCamera,
-  onShowMaterial,
-  onRest,
-  onEndLearning,
-}: LearningControlsProps) {
+// 학습 화면 하단 버튼 (A·B 공통)
+function LearningControls({ session, onShowMaterial }: LearningControlsProps) {
+  const { camera, material, timer, endModal } = session;
+
   return (
-    <footer className="flex h-24 items-center justify-center gap-4 border-t border-neutral-90 bg-white px-8">
-      <button
-        type="button"
-        onClick={onToggleCamera}
-        className="rounded-xl border border-neutral-90 px-6 py-3 text-sm font-medium text-neutral-10 hover:bg-neutral-100"
-      >
-        카메라(집중 트래킹) {cameraEnabled ? "ON" : "OFF"}
-      </button>
+    <footer className="flex flex-wrap items-center justify-center gap-3 bg-[#F4F6FF] px-4 py-4 lg:h-[88px] lg:flex-nowrap lg:gap-[18px] lg:py-0">
+      <ControlButton onClick={camera.toggle}>카메라(집중 트래킹) {camera.enabled ? "ON" : "OFF"}</ControlButton>
 
-      <button
-        type="button"
-        onClick={onShowMaterial}
-        className="rounded-xl border border-neutral-90 px-6 py-3 text-sm font-medium text-neutral-10 hover:bg-neutral-100"
-      >
-        학습 자료 보기
-      </button>
+      {onShowMaterial && (
+        // 자료가 없으면 볼 수 없다 (헤더의 "자료 집중"과 같은 규칙)
+        <ControlButton
+          onClick={onShowMaterial}
+          disabled={!material.id}
+          title={material.id ? undefined : "학습 자료를 선택하면 쓸 수 있어요"}
+        >
+          학습 자료 보기
+        </ControlButton>
+      )}
 
-      <button
-        type="button"
-        onClick={onRest}
-        className="rounded-xl border border-neutral-90 px-6 py-3 text-sm font-medium text-neutral-10 hover:bg-neutral-100"
-      >
-        휴식하기
-      </button>
+      <ControlButton onClick={timer.pause}>휴식하기</ControlButton>
 
-      <button
-        type="button"
-        onClick={onEndLearning}
-        className="rounded-xl bg-ter-80 px-6 py-3 text-sm font-medium text-white hover:opacity-90"
-      >
+      <ControlButton onClick={endModal.show} className={`${baseButton} bg-[#F5383B] font-bold text-white`}>
         학습 종료하기
-      </button>
+      </ControlButton>
     </footer>
   );
 }

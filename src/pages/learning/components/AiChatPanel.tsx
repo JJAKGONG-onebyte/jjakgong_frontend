@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import QuizItemView, { PANEL_SIZE, PanelSize, buttonStyles } from "./QuizItemView";
 import { useQuiz, QuizItem } from "../hooks/useQuiz";
-import { learningPageAMockData as mock } from "../data/learningMockData";
+import { useAiChat, ChatMessage } from "../hooks/useAiChat";
+import { useCharacter } from "../hooks/useCharacter";
+import { learningMockData as mock } from "../data/learningMockData";
 
 // 크기별 패널 레이아웃 (글자/버튼 크기는 QuizItemView 의 PANEL_SIZE 와 공유)
 const LAYOUT = {
@@ -24,9 +26,21 @@ const LAYOUT = {
 };
 
 type TimelineEntry =
-  | { key: string; at: number; kind: "user"; text: string }
-  | { key: string; at: number; kind: "ai"; lines: string[] }
+  | { key: string; at: number; kind: "greeting"; lines: string[] }
+  | { key: string; at: number; kind: "chat"; message: ChatMessage }
   | { key: string; at: number; kind: "quiz"; item: QuizItem };
+
+// 줄바꿈(\n)을 <br />로
+const MultiLine = ({ lines }: { lines: string[] }) => (
+  <>
+    {lines.map((line, index) => (
+      <React.Fragment key={index}>
+        {line}
+        {index !== lines.length - 1 && <br />}
+      </React.Fragment>
+    ))}
+  </>
+);
 
 const formatCooldown = (sec: number) =>
   `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
@@ -43,33 +57,37 @@ function AiChatPanel({ materialId, onSelectMaterial, size = "md", className = ""
   const layout = LAYOUT[size];
   const s = PANEL_SIZE[size];
   const quiz = useQuiz(materialId);
+  const chat = useAiChat(materialId);
+  const character = useCharacter();
   const [chatInput, setChatInput] = useState("");
-  // 백엔드 연동 전까지는 보낸 질문을 화면에만 쌓아둔다
-  const [sentQuestions, setSentQuestions] = useState<Array<{ at: number; text: string }>>([]);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   // 대화와 문제 풀이 기록을 시간 순서대로 합친다
   const timeline = useMemo<TimelineEntry[]>(() => {
     const entries: TimelineEntry[] = [
-      { key: "mock-question", at: 0, kind: "user", text: mock.chat.question },
-      { key: "mock-answer", at: 0, kind: "ai", lines: mock.chat.answer },
-      ...sentQuestions.map((q, i): TimelineEntry => ({ key: `sent-${i}`, at: q.at, kind: "user", text: q.text })),
+      {
+        key: "greeting",
+        at: 0,
+        kind: "greeting",
+        lines: materialId
+          ? ["궁금한 게 있으면 편하게 물어보세요.", "선택한 자료를 기준으로 설명해 드릴게요."]
+          : ["궁금한 게 있으면 편하게 물어보세요."],
+      },
+      ...chat.messages.map((message): TimelineEntry => ({ key: message.id, at: message.at, kind: "chat", message })),
       ...quiz.items.map((item): TimelineEntry => ({ key: item.id, at: item.at, kind: "quiz", item })),
     ];
     return entries.sort((a, b) => a.at - b.at);
-  }, [sentQuestions, quiz.items]);
+  }, [materialId, chat.messages, quiz.items]);
 
   useEffect(() => {
-    // 첫 화면에서는 스크롤하지 않고, 새 질문/문제가 생겼을 때만 맨 아래로
-    if (sentQuestions.length === 0 && quiz.items.length === 0) return;
+    // 첫 화면에서는 스크롤하지 않고, 새 질문/답변/문제가 생겼을 때만 맨 아래로
+    if (chat.messages.length === 0 && quiz.items.length === 0) return;
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [sentQuestions, quiz.items]);
+  }, [chat.messages, quiz.items]);
 
+  // 답변을 기다리는 동안에는 보내지 않는다 (입력한 글은 그대로 남김)
   const handleSend = () => {
-    const text = chatInput.trim();
-    if (!text) return;
-    setSentQuestions((prev) => [...prev, { at: Date.now(), text }]);
-    setChatInput("");
+    if (chat.send(chatInput)) setChatInput("");
   };
 
   // 상단 "문제 만들기"는 시작 전, 자료 미선택, 재생성 대기일 때만 보인다.
@@ -115,26 +133,58 @@ function AiChatPanel({ materialId, onSelectMaterial, size = "md", className = ""
       <div className={`mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto p-[5px] ${layout.section}`}>
         {timeline.map((entry) => {
           switch (entry.kind) {
-            case "user":
-              return (
-                <div
-                  key={entry.key}
-                  className={`max-w-[85%] shrink-0 self-end whitespace-pre-wrap break-words bg-primary-10 text-white ${layout.bubble}`}
-                >
-                  {entry.text}
-                </div>
-              );
-            case "ai":
+            case "greeting":
               return (
                 <div key={entry.key} className={`max-w-[90%] shrink-0 self-start bg-neutral-90 ${layout.bubble}`}>
-                  {entry.lines.map((line, index) => (
-                    <React.Fragment key={index}>
-                      {line}
-                      {index !== entry.lines.length - 1 && <br />}
-                    </React.Fragment>
-                  ))}
+                  <MultiLine lines={entry.lines} />
                 </div>
               );
+            case "chat": {
+              const { message } = entry;
+              return (
+                <React.Fragment key={entry.key}>
+                  {/* 내 질문 */}
+                  <div
+                    className={`max-w-[85%] shrink-0 self-end whitespace-pre-wrap break-words bg-primary-10 text-white ${layout.bubble}`}
+                  >
+                    {message.question}
+                  </div>
+
+                  {/* AI 답변 */}
+                  {message.status === "pending" && (
+                    <div
+                      role="status"
+                      className={`max-w-[90%] shrink-0 self-start bg-neutral-90 text-neutral-60 ${layout.bubble}`}
+                    >
+                      {character.name}가 답변을 준비하고 있어요
+                      <span className="animate-pulse">...</span>
+                    </div>
+                  )}
+                  {message.status === "answered" && (
+                    <div
+                      className={`max-w-[90%] shrink-0 self-start whitespace-pre-wrap break-words bg-neutral-90 ${layout.bubble}`}
+                    >
+                      {message.answer}
+                    </div>
+                  )}
+                  {message.status === "failed" && (
+                    <div className={`flex max-w-[90%] shrink-0 flex-col self-start ${s.gap}`}>
+                      <p role="alert" className={`bg-neutral-90 text-ter-80 ${layout.bubble}`}>
+                        답변을 가져오지 못했어요. 잠시 후 다시 시도해 주세요.
+                      </p>
+                      <button
+                        type="button"
+                        disabled={chat.waiting}
+                        onClick={() => chat.retry(message.id)}
+                        className={`${buttonStyles.outline} w-fit px-5 disabled:opacity-50 ${s.button}`}
+                      >
+                        다시 시도하기
+                      </button>
+                    </div>
+                  )}
+                </React.Fragment>
+              );
+            }
             case "quiz":
               return (
                 <QuizItemView
@@ -167,7 +217,7 @@ function AiChatPanel({ materialId, onSelectMaterial, size = "md", className = ""
               handleSend();
             }
           }}
-          placeholder={mock.chatPlaceholder}
+          placeholder={chat.waiting ? "답변을 기다리는 중이에요." : mock.chatPlaceholder}
           aria-label="AI에게 질문하기"
           className={`min-w-0 flex-1 border border-neutral-80 bg-neutral-100 text-neutral-10 outline-none placeholder:text-neutral-60 focus:border-primary-10 ${layout.input}`}
         />
@@ -175,7 +225,7 @@ function AiChatPanel({ materialId, onSelectMaterial, size = "md", className = ""
         <button
           type="button"
           onClick={handleSend}
-          disabled={!chatInput.trim()}
+          disabled={!chatInput.trim() || chat.waiting}
           className={`self-stretch shrink-0 rounded-full bg-primary-10 font-bold text-white disabled:opacity-50 ${layout.send}`}
         >
           전송

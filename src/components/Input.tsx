@@ -2,7 +2,7 @@ type InputProps = {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "date" | "time";
 };
 
 function Input({ value, onChange, placeholder, type = "text" }: InputProps) {

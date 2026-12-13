@@ -9,6 +9,7 @@ import type { LearningMode } from "../../../types/learning";
 import { formatFileSize } from "../../../utils/formatFileSize";
 import { ACCEPTED_EXTENSIONS, useMaterials } from "../../../contexts/MaterialsContext";
 import { useCharacter } from "../hooks/useCharacter";
+import { startStudySession } from "../data/studySession";
 
 export type StartLearningOptions = {
   materialId: string | null; // null = 자료 없이 학습
@@ -296,7 +297,11 @@ function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps)
         </button>
         <Button
           fullWidth
-          onClick={() => onStart({ materialId, useTimer, studyMinutes, mode, webcamTracking })}
+          onClick={() => {
+            // 학습 화면 타이머가 이 시각·설정으로 시작한다 (모드 전환·새로고침에도 이어짐)
+            startStudySession({ useTimer, studyMinutes, webcamTracking });
+            onStart({ materialId, useTimer, studyMinutes, mode, webcamTracking });
+          }}
         >
           학습 시작하기
         </Button>
