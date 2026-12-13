@@ -3,7 +3,7 @@ import QuizItemView, { PANEL_SIZE, PanelSize, buttonStyles } from "./QuizItemVie
 import { useQuiz, QuizItem } from "../hooks/useQuiz";
 import { useAiChat, ChatMessage } from "../hooks/useAiChat";
 import { useCharacter } from "../hooks/useCharacter";
-import { learningPageAMockData as mock } from "../data/learningMockData";
+import { learningMockData as mock } from "../data/learningMockData";
 
 // 크기별 패널 레이아웃 (글자/버튼 크기는 QuizItemView 의 PANEL_SIZE 와 공유)
 const LAYOUT = {
