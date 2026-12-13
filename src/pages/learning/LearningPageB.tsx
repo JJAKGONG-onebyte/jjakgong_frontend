@@ -11,6 +11,7 @@ import { useCharacter } from "./hooks/useCharacter";
 import { useStudyTimer } from "./hooks/useStudyTimer";
 import { formatClock, formatDurationKo } from "../../utils/formatDuration";
 import { learningPageAMockData as mock } from "./data/learningMockData";
+import { formatQuizResult, loadQuizResult } from "./data/quizResult";
 import { getLearningPath } from "./components/StartLearningModal";
 import PdfViewer from "./components/PdfViewer";
 import type { LearningMode } from "../../types/learning";
@@ -224,7 +225,12 @@ function LearningPageB() {
       {/* 학습 종료 팝업 */}
       <EndLearningModal
         open={showEndModal}
-        summary={{ ...mock.endSummary, sessionTime: formatDurationKo(timer.elapsedSec) }}
+        summary={{
+          ...mock.endSummary,
+          sessionTime: formatDurationKo(timer.elapsedSec),
+          // 팝업이 열릴 때 지금까지 채점된 문제를 센다
+          quizResult: showEndModal ? formatQuizResult(loadQuizResult()) : "",
+        }}
         onContinue={() => setShowEndModal(false)}
         // TODO: 학습 기록 저장 API 호출
         onEnd={() => {

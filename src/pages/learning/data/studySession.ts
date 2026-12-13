@@ -1,4 +1,5 @@
 import { loadStudySettings } from "../../settings/data/studySettings";
+import { clearQuizResult } from "./quizResult";
 
 /**
  * 진행 중인 학습 1회의 정보.
@@ -44,6 +45,7 @@ export function startStudySession(options: StudySessionOptions, now = Date.now()
     targetNotified: false,
   };
   saveStudySession(session);
+  clearQuizResult(); // 이전 학습의 풀이 결과가 섞이지 않도록
   return session;
 }
 
@@ -95,6 +97,7 @@ export function clearStudySession() {
   } catch {
     // 무시
   }
+  clearQuizResult();
 }
 
 /** 일시정지 시간을 뺀 실제 학습 시간 (초) */
