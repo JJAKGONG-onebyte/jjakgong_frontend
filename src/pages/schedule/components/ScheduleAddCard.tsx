@@ -6,14 +6,12 @@ import Button from "../../../components/Button";
 import { ReactComponent as CalendarAddOnIcon } from "../../../assets/icons/calendar-add-on.svg";
 import { NewSchedule, Priority } from "../../../types/schedule";
 import PriorityPicker from "./PriorityPicker";
+import RepeatPicker from "./RepeatPicker";
 
 type ScheduleAddCardProps = {
   defaultDate: string;
   onAdd: (schedule: NewSchedule) => void;
 };
-
-const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-const timePattern = /^\d{2}:\d{2}$/;
 
 function ScheduleAddCard({ defaultDate, onAdd }: ScheduleAddCardProps) {
   const [title, setTitle] = useState("");
@@ -21,14 +19,9 @@ function ScheduleAddCard({ defaultDate, onAdd }: ScheduleAddCardProps) {
   const [time, setTime] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
-  const [repeat, setRepeat] = useState("");
-  const [end, setEnd] = useState("");
+  const [repeat, setRepeat] = useState("없음");
 
-  const isTitleValid = title.trim() !== "";
-  const isDateValid = date === "" || datePattern.test(date);
-  const isTimeValid = time === "" || timePattern.test(time);
-  const isDueDateValid = dueDate === "" || datePattern.test(dueDate);
-  const canSave = isTitleValid && isDateValid && isTimeValid && isDueDateValid;
+  const canSave = title.trim() !== "";
 
   const resetForm = () => {
     setTitle("");
@@ -36,8 +29,7 @@ function ScheduleAddCard({ defaultDate, onAdd }: ScheduleAddCardProps) {
     setTime("");
     setDueDate("");
     setPriority("medium");
-    setRepeat("");
-    setEnd("");
+    setRepeat("없음");
   };
 
   const handleSave = () => {
@@ -49,8 +41,7 @@ function ScheduleAddCard({ defaultDate, onAdd }: ScheduleAddCardProps) {
       time: time || undefined,
       dueDate: dueDate || undefined,
       priority,
-      repeat: repeat || undefined,
-      repeatEnd: end || undefined,
+      repeat: repeat === "없음" ? undefined : repeat,
     });
 
     resetForm();
@@ -73,15 +64,15 @@ function ScheduleAddCard({ defaultDate, onAdd }: ScheduleAddCardProps) {
 
         <div className="grid grid-cols-2 gap-2.5">
           <FormField label="날짜">
-            <Input value={date} onChange={setDate} placeholder="YYYY-MM-DD" />
+            <Input type="date" value={date} onChange={setDate} />
           </FormField>
-          <FormField label="시간">
-            <Input value={time} onChange={setTime} placeholder="비우면 종일" />
+          <FormField label="시간 (비우면 종일)">
+            <Input type="time" value={time} onChange={setTime} />
           </FormField>
         </div>
 
         <FormField label="마감일 (선택)">
-          <Input value={dueDate} onChange={setDueDate} placeholder="YYYY-MM-DD" />
+          <Input type="date" value={dueDate} onChange={setDueDate} />
         </FormField>
 
         <div className="flex flex-col gap-2.5">
@@ -90,11 +81,7 @@ function ScheduleAddCard({ defaultDate, onAdd }: ScheduleAddCardProps) {
         </div>
 
         <FormField label="반복">
-          <Input value={repeat} onChange={setRepeat} placeholder="없음/매일/매주/매월" />
-        </FormField>
-
-        <FormField label="종료">
-          <Input value={end} onChange={setEnd} placeholder="종료일 또는 횟수" />
+          <RepeatPicker value={repeat} onChange={setRepeat} />
         </FormField>
       </div>
 
