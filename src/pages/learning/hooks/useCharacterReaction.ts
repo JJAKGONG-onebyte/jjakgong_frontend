@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { sendReactionFeedback, subscribeCharacterReactions } from "../../../services/characterReactionService";
+import {
+  REACTION_PRIORITY,
+  sendReactionFeedback,
+  subscribeCharacterReactions,
+} from "../../../services/characterReactionService";
 import type {
   CharacterReaction,
   CharacterReactionFeedback,
@@ -33,6 +37,7 @@ export const REACTION_DISPLAY_MS: Record<CharacterReactionType, number> = {
 export function useCharacterReaction(enabled = true) {
   const [reaction, setReaction] = useState<CharacterReaction | null>(null);
   const hideRef = useRef<() => void>(() => {});
+  const receiveRef = useRef<(reaction: CharacterReaction) => void>(() => {});
 
   useEffect(() => {
     if (!enabled) {
@@ -87,12 +92,14 @@ export function useCharacterReaction(enabled = true) {
     };
 
     hideRef.current = hide;
+    receiveRef.current = receive;
     const unsubscribe = subscribeCharacterReactions(receive);
 
     return () => {
       unsubscribe();
       clearTimers();
       hideRef.current = () => {};
+      receiveRef.current = () => {};
     };
   }, [enabled]);
 
@@ -107,5 +114,16 @@ export function useCharacterReaction(enabled = true) {
     hideRef.current();
   }, []);
 
-  return { reaction, dismiss, respond };
+  // 화면에서 직접 만드는 반응 (예: 타이머가 설정 시간에 도달 → 휴식 권유). 서버 반응과 같은 규칙으로 표시된다.
+  const notify = useCallback((type: CharacterReactionType, message: string) => {
+    receiveRef.current({
+      id: `local-${type}-${Date.now()}`,
+      type,
+      message,
+      priority: REACTION_PRIORITY[type],
+      createdAt: new Date().toISOString(),
+    });
+  }, []);
+
+  return { reaction, dismiss, respond, notify };
 }

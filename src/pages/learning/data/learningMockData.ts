@@ -3,11 +3,6 @@ export const learningPageAMockData = {
 
   materialName: "운영체제_강의자료.pdf",
 
-  elapsedTime: "00:32:10",
-  totalTime: "00:50:00",
-
-  focusTracking: true,
-
   characterName: "짝공",
 
   chat: {
@@ -22,6 +17,7 @@ export const learningPageAMockData = {
   chatPlaceholder: "궁금한 걸 물어보세요.",
 
   // 학습 종료 팝업 요약 (백엔드 연동 전 임시값)
+  // sessionTime 은 학습 화면 타이머 값으로 채운다
   endSummary: {
     sessionTime: "32분 10초",
     quizResult: "총 5문제 (정답 3개 / 오답 2개)",
