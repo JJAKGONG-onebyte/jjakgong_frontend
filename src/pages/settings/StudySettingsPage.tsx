@@ -5,6 +5,8 @@ import WeeklyStudyCard from "./components/WeeklyStudyCard";
 import StreakCard from "./components/StreakCard";
 import { useStudySettings } from "../../contexts/StudySettingsContext";
 import { navigateToMenu } from "../../utils/navigation";
+import { useUserProfile } from "../../contexts/UserProfileContext";
+import { CHARACTERS } from "../mypage/data/mypageMockData";
 import { settingsMockData as mock } from "./data/settingsMockData";
 
 type StudySettingsPageProps = {
@@ -13,6 +15,7 @@ type StudySettingsPageProps = {
 
 function StudySettingsPage({ onMenuClick = navigateToMenu }: StudySettingsPageProps) {
   const { settings, updateSettings } = useStudySettings();
+  const { profile } = useUserProfile();
 
   const handleTimerSave = (values: TimerValues) => updateSettings(values);
 
@@ -30,6 +33,9 @@ function StudySettingsPage({ onMenuClick = navigateToMenu }: StudySettingsPagePr
           <WebcamTrackingCard
             enabled={settings.webcamTracking}
             onChange={(webcamTracking) => updateSettings({ webcamTracking })}
+            characterName={CHARACTERS[profile.characterId].name}
+            strictness={settings.strictness}
+            onStrictnessChange={(strictness) => updateSettings({ strictness })}
           />
         </div>
 

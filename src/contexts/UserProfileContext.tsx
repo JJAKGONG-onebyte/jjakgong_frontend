@@ -1,11 +1,13 @@
 import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
-import { CHARACTER_ITEMS, MULTI_EQUIP_CATEGORIES } from "../pages/mypage/data/characterItems";
+import { CHARACTER_ITEMS, toggleEquipIds } from "../pages/mypage/data/characterItems";
+import { CHARACTER_COLORS, DEFAULT_COLOR_ID } from "../pages/character/data/characterColors";
 
 export type CharacterId = "jjaki" | "kkongi";
 
 export type UserProfile = {
   nickname: string;
   characterId: CharacterId;
+  characterColor: string; // 캐릭터 몸 색상 (characterColors.ts의 id)
   equippedItemIds: string[];
 };
 
@@ -13,6 +15,7 @@ export type UserProfile = {
 const DEFAULT_PROFILE: UserProfile = {
   nickname: "송 눈송",
   characterId: "jjaki",
+  characterColor: DEFAULT_COLOR_ID,
   equippedItemIds: ["head-helicopter-hat", "outfit-hoodie", "acc-angel-wings", "acc-bandage"],
 };
 
@@ -26,6 +29,9 @@ function loadProfile(): UserProfile {
     return {
       nickname: parsed.nickname?.trim() || DEFAULT_PROFILE.nickname,
       characterId: parsed.characterId === "kkongi" ? "kkongi" : "jjaki",
+      characterColor: CHARACTER_COLORS.some((c) => c.id === parsed.characterColor)
+        ? (parsed.characterColor as string)
+        : DEFAULT_COLOR_ID,
       equippedItemIds: Array.isArray(parsed.equippedItemIds)
         ? parsed.equippedItemIds.filter((id) => CHARACTER_ITEMS.some((item) => item.id === id))
         : DEFAULT_PROFILE.equippedItemIds,
@@ -48,6 +54,8 @@ type UserProfileContextValue = {
   updateNickname: (nickname: string) => void;
   /** 아이템 착용/해제. 같은 종류는 하나만 (액세서리는 여러 개) */
   toggleEquip: (itemId: string) => void;
+  /** 캐릭터 설정 화면의 [저장하기]: 착용 아이템 · 색상을 한 번에 저장 */
+  saveAppearance: (appearance: Pick<UserProfile, "equippedItemIds" | "characterColor">) => void;
   /** 캐릭터 바꾸기 (짝이 / 꽁이) — 회원가입 캐릭터 선택 등에서 사용 */
   setCharacterId: (characterId: CharacterId) => void;
 };
@@ -75,23 +83,13 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
   );
 
   const toggleEquip = useCallback(
-    (itemId: string) =>
-      update((prev) => {
-        const item = CHARACTER_ITEMS.find((i) => i.id === itemId);
-        if (!item) return prev;
+    (itemId: string) => update((prev) => ({ ...prev, equippedItemIds: toggleEquipIds(prev.equippedItemIds, itemId) })),
+    [update]
+  );
 
-        if (prev.equippedItemIds.includes(itemId)) {
-          return { ...prev, equippedItemIds: prev.equippedItemIds.filter((id) => id !== itemId) };
-        }
-
-        // 하나만 착용하는 종류면 같은 종류의 다른 아이템은 벗기기
-        const keep = MULTI_EQUIP_CATEGORIES.includes(item.category)
-          ? prev.equippedItemIds
-          : prev.equippedItemIds.filter(
-              (id) => CHARACTER_ITEMS.find((i) => i.id === id)?.category !== item.category
-            );
-        return { ...prev, equippedItemIds: [...keep, itemId] };
-      }),
+  const saveAppearance = useCallback(
+    (appearance: Pick<UserProfile, "equippedItemIds" | "characterColor">) =>
+      update((prev) => ({ ...prev, ...appearance })),
     [update]
   );
 
@@ -101,8 +99,8 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ profile, updateNickname, toggleEquip, setCharacterId }),
-    [profile, updateNickname, toggleEquip, setCharacterId]
+    () => ({ profile, updateNickname, toggleEquip, saveAppearance, setCharacterId }),
+    [profile, updateNickname, toggleEquip, saveAppearance, setCharacterId]
   );
 
   return <UserProfileContext.Provider value={value}>{children}</UserProfileContext.Provider>;
