@@ -2,13 +2,14 @@ import MainLayout from "../../components/MainLayout";
 import ProfileEditCard from "./components/ProfileEditCard";
 import MyCharacterCard from "./components/MyCharacterCard";
 import ItemGrid from "./components/ItemGrid";
+import CharacterAvatar from "../character/components/CharacterAvatar";
 import { useUserProfile } from "../../contexts/UserProfileContext";
-import { CHARACTER_ITEMS } from "./data/characterItems";
+import { CHARACTER_ITEMS, getTabKeyOf } from "./data/characterItems";
 import { CHARACTERS, characterGrowthMock as growth } from "./data/mypageMockData";
-import { navigateToMenu } from "../../utils/navigation";
+import { navigateTo, navigateToMenu } from "../../utils/navigation";
 
 function MyPage() {
-  const { profile, toggleEquip } = useUserProfile();
+  const { profile } = useUserProfile();
   const character = CHARACTERS[profile.characterId];
 
   return (
@@ -29,7 +30,14 @@ function MyPage() {
           <div className="mt-5">
             <MyCharacterCard
               name={character.name}
-              image={character.image}
+              avatar={
+                <CharacterAvatar
+                  characterId={profile.characterId}
+                  colorId={profile.characterColor}
+                  equippedIds={profile.equippedItemIds}
+                  className="w-full"
+                />
+              }
               level={growth.level}
               progressPercent={growth.progressPercent}
               minutesToNextLevel={growth.minutesToNextLevel}
@@ -38,11 +46,16 @@ function MyPage() {
           </div>
 
           <div className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-base font-bold text-neutral-10">아이템 (의상 · 액세서리)</h2>
-            <p className="text-small text-primary-10">학습 활동 달성 보상으로 아이템을 얻을 수 있어요.</p>
+            <h2 className="text-base font-bold text-neutral-10">보유 아이템</h2>
+            <p className="text-small text-primary-10">아이템을 누르면 캐릭터 설정에서 바꿔 입을 수 있어요.</p>
           </div>
           <div className="mt-5">
-            <ItemGrid items={CHARACTER_ITEMS} equippedIds={profile.equippedItemIds} onToggleEquip={toggleEquip} />
+            {/* 보기 전용: 착용 / 해제는 캐릭터 설정에서 (누른 아이템의 탭으로 이동) */}
+            <ItemGrid
+              items={CHARACTER_ITEMS}
+              equippedIds={profile.equippedItemIds}
+              onItemClick={(item) => navigateTo(`/character?tab=${getTabKeyOf(item.category)}`)}
+            />
           </div>
         </div>
       </div>
