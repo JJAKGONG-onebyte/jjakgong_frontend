@@ -10,6 +10,7 @@ type PdfViewerProps = {
   fileName: string;
   file?: File | null; // 없으면 목업 페이지를 보여준다
   loading?: boolean;
+  className?: string; // 놓이는 곳에 맞춘 크기 (예: 팝업 안에서는 h-full)
 };
 
 const ZOOM_MIN = 70;
@@ -21,7 +22,7 @@ const isPdfFile = (file: File) => file.type === "application/pdf" || /\.pdf$/i.t
 const toolbarButton =
   "flex h-[18px] w-[18px] items-center justify-center rounded-full bg-white text-[14px] font-bold text-[#2B52FF] disabled:opacity-40";
 
-function PdfViewer({ fileName, file = null, loading = false }: PdfViewerProps) {
+function PdfViewer({ fileName, file = null, loading = false, className = "" }: PdfViewerProps) {
   const kind: "pdf" | "text" | "mock" = file ? (isPdfFile(file) ? "pdf" : "text") : "mock";
 
   const [zoom, setZoom] = useState(100);
@@ -96,7 +97,9 @@ function PdfViewer({ fileName, file = null, loading = false }: PdfViewerProps) {
   };
 
   return (
-    <section className="flex min-h-[500px] min-w-0 flex-col overflow-hidden rounded-[12px] border-[5px] border-[#0D0D0D] bg-[#0D0D0D] shadow-[0_0_6px_#2B52FF80] lg:min-h-[600px]">
+    <section
+      className={`flex min-w-0 flex-col overflow-hidden rounded-[12px] border-[5px] border-[#0D0D0D] bg-[#0D0D0D] shadow-[0_0_6px_#2B52FF80] ${className || "min-h-[500px] lg:min-h-[600px]"}`}
+    >
       {/* PDF 상단 툴바 */}
       <div className="flex h-[28px] shrink-0 items-center justify-between gap-3 px-3 text-[10px] text-white">
         <span className="min-w-0 truncate">{fileName}</span>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import WebcamView from "./components/WebcamView";
 import EndLearningModal from "./components/EndLearningModal";
 import BreakModal from "./components/BreakModal";
+import MaterialViewerModal from "./components/MaterialViewerModal";
 import CharacterReactionCard from "./components/CharacterReactionCard";
 import AiChatPanel from "./components/AiChatPanel";
 import { useCharacterReaction } from "./hooks/useCharacterReaction";
@@ -28,7 +29,9 @@ function LearningPageA() {
   const [mode, setMode] = useState<LearningMode>("video");
   const [showEndModal, setShowEndModal] = useState(false);
   // 학습 시작 팝업에서 고른 자료 (?material=ID). 없으면 AI 문제를 만들 수 없다.
-  const { materialId } = useSelectedMaterial();
+  const { materialId, file: materialFile, loading: materialLoading } = useSelectedMaterial();
+  const materialName = materialId ? materialFile?.name ?? mock.materialName : "자료 없이 학습";
+  const [showMaterial, setShowMaterial] = useState(false);
   // 캐릭터 반응 (B 화면과 같은 데이터). 종류별 자동 닫힘 시간은 useCharacterReaction 의 REACTION_DISPLAY_MS
   const {
     reaction,
@@ -59,7 +62,7 @@ function LearningPageA() {
         </div>
 
         <div className="whitespace-nowrap rounded-full bg-[#2B52FF] px-[15px] py-[3px] text-sm text-white lg:text-[18px]">
-          자료 : {mock.materialName}
+          자료 : {materialName}
         </div>
       </div>
       {/* 학습 시간: 헤더 전체의 정중앙 */}
@@ -244,9 +247,13 @@ function LearningPageA() {
           카메라(집중 트래킹) {cameraEnabled ? "ON" : "OFF"}
         </button>
 
+        {/* 자료가 없으면 볼 수 없다 (헤더의 "자료 집중"과 같은 규칙) */}
         <button
           type="button"
-          className="h-[50px] w-full rounded-full border border-[#797980] bg-[#F8F9FA] text-[16px] sm:w-[199px] lg:h-[60px] lg:text-[18px]"
+          disabled={!materialId}
+          title={materialId ? undefined : "학습 자료를 선택하면 쓸 수 있어요"}
+          onClick={() => setShowMaterial(true)}
+          className="h-[50px] w-full rounded-full border border-[#797980] bg-[#F8F9FA] text-[16px] disabled:cursor-not-allowed disabled:opacity-50 sm:w-[199px] lg:h-[60px] lg:text-[18px]"
         >
           학습 자료 보기
         </button>
@@ -267,6 +274,15 @@ function LearningPageA() {
           학습 종료하기
         </button>
       </footer>
+
+      {/* 학습 자료 팝업 */}
+      <MaterialViewerModal
+        open={showMaterial}
+        onClose={() => setShowMaterial(false)}
+        fileName={materialName}
+        file={materialFile}
+        loading={materialLoading}
+      />
 
       {/* 휴식 팝업: 떠 있는 동안 학습 타이머가 멈춘다 (새로고침해도 휴식 중이면 다시 뜬다) */}
       <BreakModal
