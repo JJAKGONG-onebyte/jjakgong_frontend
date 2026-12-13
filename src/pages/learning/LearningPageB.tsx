@@ -2,12 +2,16 @@
 import { useState } from "react";
 import WebcamView from "./components/WebcamView";
 import EndLearningModal from "./components/EndLearningModal";
+import BreakModal from "./components/BreakModal";
 import CharacterReactionCard from "./components/CharacterReactionCard";
 import AiChatPanel from "./components/AiChatPanel";
 import { useCharacterReaction } from "./hooks/useCharacterReaction";
 import { useSelectedMaterial } from "./hooks/useSelectedMaterial";
 import { useCharacter } from "./hooks/useCharacter";
+import { useStudyTimer } from "./hooks/useStudyTimer";
+import { formatClock, formatDurationKo } from "../../utils/formatDuration";
 import { learningPageAMockData as mock } from "./data/learningMockData";
+import { formatQuizResult, loadQuizResult } from "./data/quizResult";
 import { getLearningPath } from "./components/StartLearningModal";
 import PdfViewer from "./components/PdfViewer";
 import type { LearningMode } from "../../types/learning";
@@ -17,14 +21,24 @@ const goToMaterialSelect = () => window.location.assign("/start");
 
 function LearningPageB() {
   const character = useCharacter();
-  const [cameraEnabled, setCameraEnabled] = useState(true);
+  // 학습 타이머. 설정 시간이 되면 캐릭터가 휴식을 권유한다 (타이머는 멈추지 않음)
+  const timer = useStudyTimer({
+    onTargetReached: (minutes) => notifyReaction("break", `${minutes}분 집중했어! 잠깐 쉬었다 할까?`),
+  });
+  // 집중 트래킹 초기값은 학습 시작 팝업에서 고른 값
+  const [cameraEnabled, setCameraEnabled] = useState(timer.webcamTracking);
   const [mode, setMode] = useState<LearningMode>("material");
   const [showEndModal, setShowEndModal] = useState(false);
   // 학습 시작 팝업에서 고른 자료 (?material=ID). 업로드한 파일이 없으면 목업 자료를 보여준다.
   const { materialId, file: materialFile, loading: materialLoading } = useSelectedMaterial();
   const materialName = materialFile?.name ?? mock.materialName;
   // 캐릭터 반응 (집중 트래킹이 켜져 있을 때만 수신)
-  const { reaction, dismiss: dismissReaction, respond: respondReaction } = useCharacterReaction(cameraEnabled);
+  const {
+    reaction,
+    dismiss: dismissReaction,
+    respond: respondReaction,
+    notify: notifyReaction,
+  } = useCharacterReaction(cameraEnabled && !timer.paused); // 휴식 중에는 반응을 받지 않는다
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#F4F6FF] text-[#0D0D0D]">
@@ -51,17 +65,19 @@ function LearningPageB() {
           </div>
           {/* 집중 트래킹 */}
           <span className="shrink-0 whitespace-nowrap rounded-full bg-[#0AE1DA] px-[10px] py-[2px] text-[14px]">
-            {mock.focusTracking ? "집중 트래킹 ON" : "집중 트래킹 OFF"}
+            {cameraEnabled ? "집중 트래킹 ON" : "집중 트래킹 OFF"}
           </span>
         </div>
 
         {/* 학습 시간: 헤더 전체 정중앙 */}
         <div className="w-full text-center lg:absolute lg:left-1/2 lg:top-1/2 lg:w-auto lg:-translate-x-1/2 lg:-translate-y-1/2">
           <p className="whitespace-nowrap text-[20px] font-bold lg:text-[24px]">
-            {mock.elapsedTime}
-            <span className="ml-1 text-[15px] font-normal text-[#797980] lg:text-[18px]">
-              / {mock.totalTime}
-            </span>
+            {formatClock(timer.elapsedSec)}
+            {timer.targetSec !== null && (
+              <span className="ml-1 text-[15px] font-normal text-[#797980] lg:text-[18px]">
+                / {formatClock(timer.targetSec)}
+              </span>
+            )}
           </p>
         </div>
 
@@ -184,6 +200,7 @@ function LearningPageB() {
         <button
           type="button"
           className="h-[50px] w-full rounded-full border border-[#797980] bg-[#F8F9FA] text-[16px] sm:w-[199px] lg:h-[60px] lg:text-[18px]"
+          onClick={timer.pause}
         >
           휴식하기
         </button>
@@ -197,13 +214,29 @@ function LearningPageB() {
         </button>
       </footer>
 
+      {/* 휴식 팝업: 떠 있는 동안 학습 타이머가 멈춘다 (새로고침해도 휴식 중이면 다시 뜬다) */}
+      <BreakModal
+        open={timer.paused}
+        breakSec={timer.breakSec}
+        remainingSec={timer.breakRemainingSec ?? 0}
+        onResume={timer.resume}
+      />
+
       {/* 학습 종료 팝업 */}
       <EndLearningModal
         open={showEndModal}
-        summary={mock.endSummary}
+        summary={{
+          ...mock.endSummary,
+          sessionTime: formatDurationKo(timer.elapsedSec),
+          // 팝업이 열릴 때 지금까지 채점된 문제를 센다
+          quizResult: showEndModal ? formatQuizResult(loadQuizResult()) : "",
+        }}
         onContinue={() => setShowEndModal(false)}
         // TODO: 학습 기록 저장 API 호출
-        onEnd={() => (window.location.href = "/home")}
+        onEnd={() => {
+          timer.finish();
+          window.location.href = "/home";
+        }}
       />
     </div>
   );

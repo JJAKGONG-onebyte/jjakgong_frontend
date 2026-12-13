@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { QuizError, generateQuiz, gradeQuiz } from "../../../services/quizService";
 import type { QuizGrade, QuizQuestion } from "../../../types/learning";
+import { recordQuizResult } from "../data/quizResult";
 
 // AI 문답 패널에 쌓이는 문제 풀이 기록 하나.
 // at: 대화 메시지와 시간 순서대로 섞어서 보여주기 위한 값
@@ -95,6 +96,8 @@ export function useQuiz(materialId: string | null) {
       replaceItem(target.id, { ...target, submitting: true, submitFailed: false });
       try {
         const grade = await gradeQuiz(target.question.id, answer);
+        // 학습 종료 팝업의 "풀이 결과" 집계 (화면을 떠났어도 채점된 문제는 센다)
+        recordQuizResult(grade.correct);
         if (!mountedRef.current) return;
         replaceItem(target.id, {
           id: target.id,
