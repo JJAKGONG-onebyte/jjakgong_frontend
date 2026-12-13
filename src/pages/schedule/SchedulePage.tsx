@@ -46,8 +46,8 @@ function SchedulePage() {
             </div>
             <div className="h-[653px]">
               <CalendarCard
-                year={mock.calendarYear}
-                month={mock.calendarMonth}
+                initialYear={mock.calendarYear}
+                initialMonth={mock.calendarMonth}
                 today={mock.today}
                 schedules={schedules}
               />
