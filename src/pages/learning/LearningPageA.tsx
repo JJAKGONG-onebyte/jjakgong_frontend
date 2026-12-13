@@ -9,6 +9,7 @@ import AiChatPanel from "./components/AiChatPanel";
 import { useCharacterReaction } from "./hooks/useCharacterReaction";
 import { useSelectedMaterial } from "./hooks/useSelectedMaterial";
 import { useCharacter } from "./hooks/useCharacter";
+import { useUserProfile } from "../../contexts/UserProfileContext";
 import { useStudyTimer } from "./hooks/useStudyTimer";
 import { formatClock, formatDurationKo } from "../../utils/formatDuration";
 import { learningPageAMockData as mock } from "./data/learningMockData";
@@ -21,6 +22,7 @@ const goToMaterialSelect = () => window.location.assign("/start");
 
 function LearningPageA() {
   const character = useCharacter();
+  const { profile } = useUserProfile();
   // 학습 타이머. 설정 시간이 되면 캐릭터가 휴식을 권유한다 (타이머는 멈추지 않음)
   const timer = useStudyTimer({
     onTargetReached: (minutes) => notifyReaction("break", `${minutes}분 집중했어! 잠깐 쉬었다 할까?`),
@@ -128,7 +130,7 @@ function LearningPageA() {
               alt=""
               className="h-5 w-5"
             />
-            <span className="whitespace-nowrap">{mock.userName}</span>
+            <span className="whitespace-nowrap">{profile.nickname}님</span>
           </div>
 
         </div>
