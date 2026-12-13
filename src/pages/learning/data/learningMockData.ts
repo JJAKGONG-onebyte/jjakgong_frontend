@@ -1,6 +1,4 @@
-export const learningPageAMockData = {
-  userName: "송 눈송님",
-
+export const learningMockData = {
   materialName: "운영체제_강의자료.pdf",
 
   characterName: "짝공",
