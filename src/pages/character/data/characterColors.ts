@@ -1,5 +1,5 @@
 import type { CharacterId } from "../../../contexts/UserProfileContext";
-import jjakiBlue from "../../../assets/characters/jjaki-front.png";
+import jjakiBlue from "../../../assets/characters/colors/jjaki-blue.png";
 import jjakiRed from "../../../assets/characters/colors/jjaki-red.png";
 import jjakiOrange from "../../../assets/characters/colors/jjaki-orange.png";
 import jjakiYellow from "../../../assets/characters/colors/jjaki-yellow.png";
@@ -12,6 +12,7 @@ import kkongiOrange from "../../../assets/characters/colors/kkongi-orange.png";
 import kkongiYellow from "../../../assets/characters/colors/kkongi-yellow.png";
 import kkongiGreen from "../../../assets/characters/colors/kkongi-green.png";
 import kkongiPurple from "../../../assets/characters/colors/kkongi-purple.png";
+import kkongiPink from "../../../assets/characters/colors/kkongi-pink.png";
 
 // 캐릭터 몸 색상 팔레트 (피그마 색상 시안 기준)
 export type CharacterColor = {
@@ -37,7 +38,6 @@ export function getCharacterColor(id: string): CharacterColor {
 }
 
 // 캐릭터 · 색상별 정면 전신 그림
-// TODO(디자인): 꽁이 분홍 그림 받으면 추가 (없으면 파랑으로 보여줌)
 const COLOR_IMAGES: Record<CharacterId, Record<string, string>> = {
   jjaki: {
     blue: jjakiBlue,
@@ -55,6 +55,7 @@ const COLOR_IMAGES: Record<CharacterId, Record<string, string>> = {
     yellow: kkongiYellow,
     green: kkongiGreen,
     purple: kkongiPurple,
+    pink: kkongiPink,
   },
 };
 
