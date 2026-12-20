@@ -9,6 +9,7 @@ type CalendarCardProps = {
   initialMonth: number;
   today: string;
   schedules: Schedule[];
+  onScheduleClick: (id: number) => void;
 };
 
 const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
@@ -47,7 +48,7 @@ function getChipStyle(schedule: Schedule) {
   return "border border-neutral-70 bg-neutral-100 text-neutral-60";
 }
 
-function CalendarCard({ initialYear, initialMonth, today, schedules }: CalendarCardProps) {
+function CalendarCard({ initialYear, initialMonth, today, schedules, onScheduleClick }: CalendarCardProps) {
   const [viewYear, setViewYear] = useState(initialYear);
   const [viewMonth, setViewMonth] = useState(initialMonth);
 
@@ -142,11 +143,14 @@ function CalendarCard({ initialYear, initialMonth, today, schedules }: CalendarC
 
                     <ul className="mt-0.5 flex flex-col gap-[5px]">
                       {visibleSchedules.map((schedule) => (
-                        <li
-                          key={schedule.id}
-                          className={`h-[18px] truncate rounded-full px-2 text-center text-caption font-bold leading-[18px] ${getChipStyle(schedule)}`}
-                        >
-                          {schedule.title}
+                        <li key={schedule.id} className="h-[18px]">
+                          <button
+                            type="button"
+                            onClick={() => onScheduleClick(schedule.id)}
+                            className={`block h-full w-full truncate rounded-full px-2 text-center text-caption font-bold leading-[18px] ${getChipStyle(schedule)}`}
+                          >
+                            {schedule.title}
+                          </button>
                         </li>
                       ))}
                       {isOverflow && (

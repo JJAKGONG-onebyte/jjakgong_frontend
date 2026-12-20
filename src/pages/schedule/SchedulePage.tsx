@@ -13,8 +13,10 @@ import { NewSchedule, Schedule } from "../../types/schedule";
 
 function SchedulePage() {
   const [schedules, setSchedules] = useState<Schedule[]>(mock.schedules);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   const todaySchedules = schedules.filter((schedule) => schedule.date === mock.today);
+  const editingSchedule = schedules.find((schedule) => schedule.id === editingId);
 
   const toggleDone = (id: number) => {
     setSchedules((prev) =>
@@ -50,6 +52,7 @@ function SchedulePage() {
                 initialMonth={mock.calendarMonth}
                 today={mock.today}
                 schedules={schedules}
+                onScheduleClick={setEditingId}
               />
             </div>
           </div>
@@ -60,8 +63,14 @@ function SchedulePage() {
         </div>
       </div>
 
-      <ScheduleFormModal open={previewModal === "add"} onClose={closePreview} />
-      <ScheduleFormModal open={previewModal === "edit"} onClose={closePreview} schedule={schedules[0]} />
+      {editingSchedule && (
+        <ScheduleFormModal
+          key={editingSchedule.id}
+          open
+          onClose={() => setEditingId(null)}
+          schedule={editingSchedule}
+        />
+      )}
       <RepeatScopeModal open={previewModal === "repeat"} onClose={closePreview} />
       <DeleteScheduleModal open={previewModal === "delete"} onClose={closePreview} />
       <EmptyScheduleModal open={previewModal === "empty"} onClose={closePreview} />
