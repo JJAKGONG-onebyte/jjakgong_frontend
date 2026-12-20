@@ -4,6 +4,7 @@ type ModalButtonProps = {
   children: ReactNode;
   variant?: "cancel" | "primary" | "danger";
   icon?: ReactNode;
+  disabled?: boolean;
   onClick?: () => void;
   className?: string;
 };
@@ -14,12 +15,20 @@ const variantStyles = {
   danger: "bg-ter-80 font-bold text-neutral-100",
 };
 
-function ModalButton({ children, variant = "primary", icon, onClick, className = "" }: ModalButtonProps) {
+function ModalButton({
+  children,
+  variant = "primary",
+  icon,
+  disabled = false,
+  onClick,
+  className = "",
+}: ModalButtonProps) {
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onClick}
-      className={`inline-flex h-[33px] items-center justify-center gap-2.5 rounded-full px-[15px] text-small ${variantStyles[variant]} ${className}`}
+      className={`inline-flex h-[33px] items-center justify-center gap-2.5 rounded-full px-[15px] text-small disabled:bg-neutral-60 ${variantStyles[variant]} ${className}`}
     >
       {icon}
       {children}

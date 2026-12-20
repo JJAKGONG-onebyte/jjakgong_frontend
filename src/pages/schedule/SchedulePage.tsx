@@ -8,8 +8,13 @@ import RepeatScopeModal from "./components/RepeatScopeModal";
 import DeleteScheduleModal from "./components/DeleteScheduleModal";
 import EmptyScheduleModal from "./components/EmptyScheduleModal";
 import { scheduleMockData as mock } from "./data/scheduleMockData";
+import { createSchedules } from "./data/repeatSchedules";
 import { navigateToMenu } from "../../utils/navigation";
 import { NewSchedule, Schedule } from "../../types/schedule";
+
+function getNextId(schedules: Schedule[]) {
+  return Math.max(0, ...schedules.map((schedule) => schedule.id)) + 1;
+}
 
 function SchedulePage() {
   const [schedules, setSchedules] = useState<Schedule[]>(mock.schedules);
@@ -25,9 +30,23 @@ function SchedulePage() {
   };
 
   const addSchedule = (newSchedule: NewSchedule) => {
+    setSchedules((prev) => [...prev, ...createSchedules(newSchedule, getNextId(prev))]);
+  };
+
+  const updateSchedule = (target: Schedule, edited: NewSchedule) => {
     setSchedules((prev) => {
-      const nextId = Math.max(0, ...prev.map((schedule) => schedule.id)) + 1;
-      return [...prev, { ...newSchedule, id: nextId, done: false }];
+      if (target.repeat === edited.repeat) {
+        return prev.map((schedule) => (schedule.id === target.id ? { ...schedule, ...edited } : schedule));
+      }
+
+      const others = prev.filter((schedule) => {
+        const isSameGroup =
+          target.repeatGroupId !== undefined && schedule.repeatGroupId === target.repeatGroupId;
+        const isLater = schedule.date > target.date;
+        return schedule.id !== target.id && !(isSameGroup && isLater);
+      });
+      const [first, ...rest] = createSchedules(edited, getNextId(prev));
+      return [...others, { ...first, done: target.done }, ...rest];
     });
   };
 
@@ -69,6 +88,7 @@ function SchedulePage() {
           open
           onClose={() => setEditingId(null)}
           schedule={editingSchedule}
+          onSave={(edited) => updateSchedule(editingSchedule, edited)}
         />
       )}
       <RepeatScopeModal open={previewModal === "repeat"} onClose={closePreview} />

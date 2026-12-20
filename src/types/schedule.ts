@@ -9,7 +9,7 @@ export type Schedule = {
   priority: Priority;
   done: boolean;
   repeat?: string;
-  repeatEnd?: string;
+  repeatGroupId?: number;
 };
 
-export type NewSchedule = Omit<Schedule, "id" | "done">;
+export type NewSchedule = Omit<Schedule, "id" | "done" | "repeatGroupId">;
