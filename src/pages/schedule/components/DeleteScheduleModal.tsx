@@ -4,9 +4,10 @@ import ModalButton from "./ModalButton";
 type DeleteScheduleModalProps = {
   open: boolean;
   onClose: () => void;
+  onDelete: () => void;
 };
 
-function DeleteScheduleModal({ open, onClose }: DeleteScheduleModalProps) {
+function DeleteScheduleModal({ open, onClose, onDelete }: DeleteScheduleModalProps) {
   return (
     <Modal open={open} onClose={onClose} ariaLabel="일정 삭제" className="max-w-[960px] px-8 pb-7 pt-7">
       <h2 className="text-body font-bold text-neutral-10">일정을 삭제할까요?</h2>
@@ -16,8 +17,9 @@ function DeleteScheduleModal({ open, onClose }: DeleteScheduleModalProps) {
         <ModalButton variant="cancel" onClick={onClose}>
           취소
         </ModalButton>
-        {/* TODO: 일정 삭제 API 연결 */}
-        <ModalButton variant="danger">삭제</ModalButton>
+        <ModalButton variant="danger" onClick={onDelete}>
+          삭제
+        </ModalButton>
       </div>
     </Modal>
   );

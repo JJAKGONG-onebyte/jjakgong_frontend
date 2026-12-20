@@ -4,17 +4,26 @@ import TodayScheduleCard from "./components/TodayScheduleCard";
 import CalendarCard from "./components/CalendarCard";
 import ScheduleAddCard from "./components/ScheduleAddCard";
 import ScheduleFormModal from "./components/ScheduleFormModal";
-import RepeatScopeModal from "./components/RepeatScopeModal";
+import RepeatScopeModal, { RepeatScope } from "./components/RepeatScopeModal";
 import DeleteScheduleModal from "./components/DeleteScheduleModal";
-import EmptyScheduleModal from "./components/EmptyScheduleModal";
 import { scheduleMockData as mock } from "./data/scheduleMockData";
+import { createSchedules } from "./data/repeatSchedules";
 import { navigateToMenu } from "../../utils/navigation";
 import { NewSchedule, Schedule } from "../../types/schedule";
 
+function getNextId(schedules: Schedule[]) {
+  return Math.max(0, ...schedules.map((schedule) => schedule.id)) + 1;
+}
+
 function SchedulePage() {
   const [schedules, setSchedules] = useState<Schedule[]>(mock.schedules);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const todaySchedules = schedules.filter((schedule) => schedule.date === mock.today);
+  const editingSchedule = schedules.find((schedule) => schedule.id === editingId);
+  const deletingSchedule = schedules.find((schedule) => schedule.id === deletingId);
+  const isDeletingRepeat = deletingSchedule?.repeatGroupId !== undefined;
 
   const toggleDone = (id: number) => {
     setSchedules((prev) =>
@@ -23,15 +32,38 @@ function SchedulePage() {
   };
 
   const addSchedule = (newSchedule: NewSchedule) => {
+    setSchedules((prev) => [...prev, ...createSchedules(newSchedule, getNextId(prev))]);
+  };
+
+  const updateSchedule = (target: Schedule, edited: NewSchedule) => {
     setSchedules((prev) => {
-      const nextId = Math.max(0, ...prev.map((schedule) => schedule.id)) + 1;
-      return [...prev, { ...newSchedule, id: nextId, done: false }];
+      if (target.repeat === edited.repeat) {
+        return prev.map((schedule) => (schedule.id === target.id ? { ...schedule, ...edited } : schedule));
+      }
+
+      const others = prev.filter((schedule) => {
+        const isSameGroup =
+          target.repeatGroupId !== undefined && schedule.repeatGroupId === target.repeatGroupId;
+        const isLater = schedule.date > target.date;
+        return schedule.id !== target.id && !(isSameGroup && isLater);
+      });
+      const [first, ...rest] = createSchedules(edited, getNextId(prev));
+      return [...others, { ...first, done: target.done }, ...rest];
     });
   };
 
-  const previewModal = new URLSearchParams(window.location.search).get("modal");
-  const closePreview = () => {
-    window.location.href = "/schedules";
+  const openDeleteModal = (id: number) => {
+    setEditingId(null);
+    setDeletingId(id);
+  };
+
+  const deleteSchedule = (target: Schedule, scope: RepeatScope) => {
+    setSchedules((prev) =>
+      prev.filter((schedule) =>
+        scope === "all" ? schedule.repeatGroupId !== target.repeatGroupId : schedule.id !== target.id
+      )
+    );
+    setDeletingId(null);
   };
 
   return (
@@ -50,6 +82,7 @@ function SchedulePage() {
                 initialMonth={mock.calendarMonth}
                 today={mock.today}
                 schedules={schedules}
+                onScheduleClick={setEditingId}
               />
             </div>
           </div>
@@ -60,11 +93,30 @@ function SchedulePage() {
         </div>
       </div>
 
-      <ScheduleFormModal open={previewModal === "add"} onClose={closePreview} />
-      <ScheduleFormModal open={previewModal === "edit"} onClose={closePreview} schedule={schedules[0]} />
-      <RepeatScopeModal open={previewModal === "repeat"} onClose={closePreview} />
-      <DeleteScheduleModal open={previewModal === "delete"} onClose={closePreview} />
-      <EmptyScheduleModal open={previewModal === "empty"} onClose={closePreview} />
+      {editingSchedule && (
+        <ScheduleFormModal
+          key={editingSchedule.id}
+          open
+          onClose={() => setEditingId(null)}
+          schedule={editingSchedule}
+          onSave={(edited) => updateSchedule(editingSchedule, edited)}
+          onDelete={() => openDeleteModal(editingSchedule.id)}
+        />
+      )}
+      {deletingSchedule && isDeletingRepeat && (
+        <RepeatScopeModal
+          open
+          onClose={() => setDeletingId(null)}
+          onDelete={(scope) => deleteSchedule(deletingSchedule, scope)}
+        />
+      )}
+      {deletingSchedule && !isDeletingRepeat && (
+        <DeleteScheduleModal
+          open
+          onClose={() => setDeletingId(null)}
+          onDelete={() => deleteSchedule(deletingSchedule, "this")}
+        />
+      )}
     </MainLayout>
   );
 }

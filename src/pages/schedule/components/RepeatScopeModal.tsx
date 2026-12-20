@@ -3,11 +3,12 @@ import Modal from "../../../components/Modal";
 import CheckIcon from "../../../components/CheckIcon";
 import ModalButton from "./ModalButton";
 
-type RepeatScope = "this" | "all";
+export type RepeatScope = "this" | "all";
 
 type RepeatScopeModalProps = {
   open: boolean;
   onClose: () => void;
+  onDelete: (scope: RepeatScope) => void;
 };
 
 const scopeOptions: { value: RepeatScope; label: string }[] = [
@@ -15,7 +16,7 @@ const scopeOptions: { value: RepeatScope; label: string }[] = [
   { value: "all", label: "전체 반복 일정" },
 ];
 
-function RepeatScopeModal({ open, onClose }: RepeatScopeModalProps) {
+function RepeatScopeModal({ open, onClose, onDelete }: RepeatScopeModalProps) {
   const [scope, setScope] = useState<RepeatScope>("this");
 
   return (
@@ -56,8 +57,9 @@ function RepeatScopeModal({ open, onClose }: RepeatScopeModalProps) {
         <ModalButton variant="cancel" onClick={onClose}>
           취소
         </ModalButton>
-        {/* TODO: 선택한 범위(scope)로 일정 삭제 API 연결 */}
-        <ModalButton variant="danger">삭제</ModalButton>
+        <ModalButton variant="danger" onClick={() => onDelete(scope)}>
+          삭제
+        </ModalButton>
       </div>
     </Modal>
   );

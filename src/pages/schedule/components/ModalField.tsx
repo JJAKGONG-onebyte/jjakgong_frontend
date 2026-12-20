@@ -3,13 +3,15 @@ type ModalFieldProps = {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  type?: "text" | "date" | "time";
 };
 
-function ModalField({ label, value, onChange, placeholder }: ModalFieldProps) {
+function ModalField({ label, value, onChange, placeholder, type = "text" }: ModalFieldProps) {
   return (
     <label className="flex flex-col gap-2.5">
       <span className="text-caption font-medium text-neutral-10">{label}</span>
       <input
+        type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
