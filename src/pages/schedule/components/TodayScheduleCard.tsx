@@ -26,6 +26,13 @@ function TodayScheduleCard({ schedules, onToggleDone }: TodayScheduleCardProps) 
       }
       background="light"
     >
+      {schedules.length === 0 && (
+        <div className="mt-[18px] text-caption font-medium">
+          <p className="text-neutral-10">오늘 일정이 없어요.</p>
+          <p className="mt-1 text-neutral-60">일정을 추가해 학습 계획을 세워보세요.</p>
+        </div>
+      )}
+      
       <ul className="scrollbar-thin -mr-3 mt-[18px] flex max-h-[107px] flex-col gap-4 overflow-y-auto pr-2">
         {schedules.map((schedule) => {
           const badge = priorityBadges[schedule.priority];

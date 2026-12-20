@@ -11,9 +11,10 @@ type ScheduleFormModalProps = {
   onClose: () => void;
   schedule: Schedule;
   onSave: (edited: NewSchedule) => void;
+  onDelete: () => void;
 };
 
-function ScheduleFormModal({ open, onClose, schedule, onSave }: ScheduleFormModalProps) {
+function ScheduleFormModal({ open, onClose, schedule, onSave, onDelete }: ScheduleFormModalProps) {
   const [title, setTitle] = useState(schedule.title);
   const [date, setDate] = useState(schedule.date);
   const [time, setTime] = useState(schedule.time ?? "");
@@ -61,7 +62,10 @@ function ScheduleFormModal({ open, onClose, schedule, onSave }: ScheduleFormModa
         </div>
       </div>
 
-      <div className="mt-[25px] flex justify-end gap-2.5">
+      <div className="mt-[25px] flex gap-2.5">
+        <ModalButton variant="danger" className="mr-auto" onClick={onDelete}>
+          삭제
+        </ModalButton>
         <ModalButton variant="cancel" onClick={onClose}>
           취소
         </ModalButton>
