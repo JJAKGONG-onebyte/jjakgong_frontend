@@ -57,9 +57,16 @@ export type CharacterItem = {
   behind?: boolean; // 캐릭터 뒤에 그리는 아이템 (날개, 뒷머리)
 };
 
-// 같은 종류는 하나만 착용 (액세서리만 여러 개 가능)
-// TODO: 착용 규칙 기획 확정 후 수정
+// 착용 규칙
+// - 머리 · 헤어(앞머리 + 포니테일) · 상의 · 하의: 각각 하나만
+// - 액세서리(날개 · 안경 · 반창고): 여러 개 같이 착용 가능
+// - 손에 드는 아이템(귤 · 딸기 찹쌀떡): 하나만 (액세서리와는 같이 가능)
 export const MULTI_EQUIP_CATEGORIES: ItemCategory[] = ["accessory"];
+
+/** 하나만 착용할 수 있는 묶음: 손에 드는 아이템은 따로, 나머지는 탭 단위 */
+function equipSlotOf(category: ItemCategory): string {
+  return category === "handheld" ? "handheld" : getTabKeyOf(category);
+}
 
 // 캐릭터 설정 화면의 탭 (헤어 탭에는 앞머리 + 뒷머리)
 export const ITEM_TABS: { key: string; label: string; categories: ItemCategory[] }[] = [
@@ -75,16 +82,25 @@ export function getTabKeyOf(category: ItemCategory): string {
   return ITEM_TABS.find((tab) => tab.categories.includes(category))?.key ?? ITEM_TABS[0].key;
 }
 
-/** 착용 목록에서 아이템을 입거나 벗긴 새 목록을 돌려준다. 같은 종류는 하나만 (액세서리는 여러 개). */
+/** 착용 목록에서 아이템을 입거나 벗긴 새 목록을 돌려준다. (착용 규칙은 위 설명 참고) */
 export function toggleEquipIds(equippedIds: string[], itemId: string): string[] {
   const item = CHARACTER_ITEMS.find((i) => i.id === itemId);
   if (!item) return equippedIds;
   if (equippedIds.includes(itemId)) return equippedIds.filter((id) => id !== itemId);
+  if (MULTI_EQUIP_CATEGORIES.includes(item.category)) return [...equippedIds, itemId];
 
-  const keep = MULTI_EQUIP_CATEGORIES.includes(item.category)
-    ? equippedIds
-    : equippedIds.filter((id) => CHARACTER_ITEMS.find((i) => i.id === id)?.category !== item.category);
+  // 같은 묶음에서 하나만 착용하는 아이템은 벗기기 (여러 개 가능한 액세서리는 그대로)
+  const slot = equipSlotOf(item.category);
+  const keep = equippedIds.filter((id) => {
+    const other = CHARACTER_ITEMS.find((i) => i.id === id);
+    return other && (MULTI_EQUIP_CATEGORIES.includes(other.category) || equipSlotOf(other.category) !== slot);
+  });
   return [...keep, itemId];
+}
+
+/** 저장돼 있던 목록을 착용 규칙에 맞게 정리 (하나만 되는 묶음은 마지막으로 입은 것만) */
+export function normalizeEquipIds(equippedIds: string[]): string[] {
+  return equippedIds.reduce<string[]>((acc, id) => (acc.includes(id) ? acc : toggleEquipIds(acc, id)), []);
 }
 
 // 캐릭터 아이템 목록 (API 연동 전 임시값). 첫 페이지 순서는 피그마 시안과 같게 맞춤.

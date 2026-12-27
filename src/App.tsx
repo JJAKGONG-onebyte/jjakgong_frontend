@@ -11,6 +11,7 @@ import SignupPage from "./pages/signup/SignupPage";
 import CharacterSelectPage from "./pages/signup/CharacterSelectPage";
 import LoginPage from "./pages/login/LoginPage";
 import PasswordResetPage from "./pages/login/PasswordResetPage";
+import NewPasswordPage from "./pages/login/NewPasswordPage";
 import HomePage from "./pages/home/HomePage";
 import SchedulePage from "./pages/schedule/SchedulePage";
 
@@ -69,6 +70,10 @@ function App() {
   }
   if (path === "/login/reset") {
     return <PasswordResetPage />;
+  }
+  // 메일의 재설정 링크로 들어오는 새 비밀번호 설정 화면 (?token=...)
+  if (path === "/login/reset/new") {
+    return <NewPasswordPage />;
   }
   
   if (path === "/home") {
