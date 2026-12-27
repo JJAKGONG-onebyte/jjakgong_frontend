@@ -83,3 +83,5 @@ export function useAiChat(materialId: string | null) {
 
   return { messages, waiting, send, retry };
 }
+
+export type AiChatState = ReturnType<typeof useAiChat>;

@@ -4,11 +4,11 @@ import Button from "../../../components/Button";
 import Switch from "../../../components/Switch";
 import CheckIcon from "../../../components/CheckIcon";
 import { loadStudySettings } from "../../settings/data/studySettings";
-import { webcamPermissionLabel } from "../data/startLearningMockData";
 import type { LearningMode } from "../../../types/learning";
 import { formatFileSize } from "../../../utils/formatFileSize";
 import { ACCEPTED_EXTENSIONS, useMaterials } from "../../../contexts/MaterialsContext";
 import { useCharacter } from "../hooks/useCharacter";
+import { CameraPermission, useCameraPermission } from "../hooks/useCameraPermission";
 import { startStudySession } from "../data/studySession";
 
 export type StartLearningOptions = {
@@ -135,6 +135,20 @@ function ToggleRow({ children, checked, onToggle, ariaLabel }: {
   );
 }
 
+// 웹캠 권한 표시 (학습 시작 팝업)
+const PERMISSION_BADGE: Record<CameraPermission, { label: string; className: string }> = {
+  checking: { label: "권한 확인 중", className: "bg-neutral-90 text-neutral-60" },
+  granted: { label: "권한 : 허용됨", className: "bg-ter-90 text-primary-10" },
+  prompt: { label: "권한 허용하기", className: "border border-primary-10 bg-white text-primary-10" },
+  denied: { label: "권한 : 거부됨", className: "bg-ter-80 text-white" },
+  unavailable: { label: "사용 불가", className: "bg-neutral-90 text-neutral-60" },
+};
+
+const PERMISSION_HELP: Partial<Record<CameraPermission, string>> = {
+  denied: "카메라 권한이 거부되어 있어요. 브라우저 주소창의 카메라 아이콘이나 설정에서 허용해 주세요.",
+  unavailable: "카메라를 찾지 못했어요. 카메라가 연결되어 있는지, 다른 앱에서 쓰고 있지 않은지 확인해 주세요.",
+};
+
 function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps) {
   const character = useCharacter();
   // 자료 목록은 학습 자료 관리 페이지와 같은 목록 (contexts/MaterialsContext)
@@ -144,13 +158,36 @@ function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps)
   const [studyMinutes, setStudyMinutes] = useState(50);
   const [mode, setMode] = useState<LearningMode>("video");
   const [webcamTracking, setWebcamTracking] = useState(true);
+  // 웹캠 권한은 팝업이 열려 있을 때만 확인한다
+  const camera = useCameraPermission(open);
+
+  // 권한이 없으면 집중 트래킹을 켤 수 없다
+  const cameraBlocked = camera.permission === "denied" || camera.permission === "unavailable";
+  useEffect(() => {
+    if (cameraBlocked) setWebcamTracking(false);
+  }, [cameraBlocked]);
+
+  // 켤 때 아직 권한을 묻지 않았으면 브라우저 권한 창을 띄운다
+  const toggleWebcamTracking = async () => {
+    if (webcamTracking) {
+      setWebcamTracking(false);
+      return;
+    }
+    if (camera.permission === "granted") {
+      setWebcamTracking(true);
+      return;
+    }
+    if (cameraBlocked) return;
+    if (await camera.request()) setWebcamTracking(true);
+  };
 
   // 열릴 때마다 학습 설정 페이지에 저장된 값을 기본값으로 불러온다
   useEffect(() => {
     if (!open) return;
     const settings = loadStudySettings();
     setStudyMinutes(settings.studyMinutes);
-    setWebcamTracking(settings.webcamTracking);
+    // 권한이 거부되어 있으면 위 effect 가 다시 끈다
+    setWebcamTracking(settings.webcamTracking && !cameraBlocked);
     // 학습 자료 관리 페이지에서 "이번 학습에 사용"으로 고른 자료를 기본 선택
     setMaterialId(selectedId);
     if (selectedId === null) setMode("video");
@@ -274,16 +311,30 @@ function StartLearningModal({ open, onClose, onStart }: StartLearningModalProps)
         </div>
 
         <div className="mt-[10px]">
-          <ToggleRow
-            checked={webcamTracking}
-            onToggle={() => setWebcamTracking((prev) => !prev)}
-            ariaLabel="웹캠 집중 트래킹 사용"
-          >
+          <ToggleRow checked={webcamTracking} onToggle={toggleWebcamTracking} ariaLabel="웹캠 집중 트래킹 사용">
             <span className="whitespace-nowrap">웹캠 집중 트래킹</span>
-            <span className="flex h-[22px] shrink-0 items-center rounded-full bg-ter-90 px-[10px] text-primary-10">
-              {webcamPermissionLabel}
-            </span>
+            {camera.permission === "prompt" ? (
+              // 아직 묻지 않았으면 눌러서 바로 허용을 요청할 수 있다
+              <button
+                type="button"
+                onClick={() => camera.request()}
+                className={`flex h-[22px] shrink-0 items-center rounded-full px-[10px] ${PERMISSION_BADGE.prompt.className}`}
+              >
+                {PERMISSION_BADGE.prompt.label}
+              </button>
+            ) : (
+              <span
+                className={`flex h-[22px] shrink-0 items-center rounded-full px-[10px] ${PERMISSION_BADGE[camera.permission].className}`}
+              >
+                {PERMISSION_BADGE[camera.permission].label}
+              </span>
+            )}
           </ToggleRow>
+          {PERMISSION_HELP[camera.permission] && (
+            <p role="alert" className="mt-2 text-caption font-medium text-ter-80">
+              {PERMISSION_HELP[camera.permission]}
+            </p>
+          )}
         </div>
       </section>
 

@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import QuizItemView, { PANEL_SIZE, PanelSize, buttonStyles } from "./QuizItemView";
-import { useQuiz, QuizItem } from "../hooks/useQuiz";
-import { useAiChat, ChatMessage } from "../hooks/useAiChat";
+import type { QuizItem, QuizState } from "../hooks/useQuiz";
+import type { ChatMessage, AiChatState } from "../hooks/useAiChat";
 import { useCharacter } from "../hooks/useCharacter";
 import { learningMockData as mock } from "../data/learningMockData";
 
@@ -47,20 +47,23 @@ const formatCooldown = (sec: number) =>
 
 type AiChatPanelProps = {
   materialId: string | null; // 없으면 문제를 만들 수 없다
+  // 문제 풀이 · 대화 기록은 학습 화면(LearningPage)이 들고 있다 (모드를 바꿔도 이어지도록)
+  quiz: QuizState;
+  chat: AiChatState;
   onSelectMaterial: () => void; // "자료 선택하기" / "다른 자료 선택하기"
   size?: PanelSize;
   className?: string; // 패널 바깥 크기/모양 (화면마다 다름)
 };
 
 // 학습 화면 오른쪽 AI 문답 패널: 질문/답변과 AI 문제 풀이를 한 흐름으로 보여준다
-function AiChatPanel({ materialId, onSelectMaterial, size = "md", className = "" }: AiChatPanelProps) {
+function AiChatPanel({ materialId, quiz, chat, onSelectMaterial, size = "md", className = "" }: AiChatPanelProps) {
   const layout = LAYOUT[size];
   const s = PANEL_SIZE[size];
-  const quiz = useQuiz(materialId);
-  const chat = useAiChat(materialId);
   const character = useCharacter();
   const [chatInput, setChatInput] = useState("");
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const firstRenderRef = useRef(true);
 
   // 대화와 문제 풀이 기록을 시간 순서대로 합친다
   const timeline = useMemo<TimelineEntry[]>(() => {
@@ -79,9 +82,18 @@ function AiChatPanel({ materialId, onSelectMaterial, size = "md", className = ""
     return entries.sort((a, b) => a.at - b.at);
   }, [materialId, chat.messages, quiz.items]);
 
+  // 모드 전환으로 패널이 다시 그려질 때: 이전 대화가 있으면 화면은 그대로 두고 목록 안에서만 맨 아래로
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, []);
+
   useEffect(() => {
-    // 첫 화면에서는 스크롤하지 않고, 새 질문/답변/문제가 생겼을 때만 맨 아래로
-    if (chat.messages.length === 0 && quiz.items.length === 0) return;
+    // 처음 그릴 때는 건너뛰고, 새 질문/답변/문제가 생겼을 때만 부드럽게 맨 아래로
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      return;
+    }
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [chat.messages, quiz.items]);
 
@@ -130,7 +142,7 @@ function AiChatPanel({ materialId, onSelectMaterial, size = "md", className = ""
       )}
 
       {/* 대화 + 문제 풀이 기록 */}
-      <div className={`mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto p-[5px] ${layout.section}`}>
+      <div ref={listRef} className={`mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto p-[5px] ${layout.section}`}>
         {timeline.map((entry) => {
           switch (entry.kind) {
             case "greeting":

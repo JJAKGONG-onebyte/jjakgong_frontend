@@ -5,13 +5,13 @@ import PdfViewer from "./components/PdfViewer";
 import LearningHeader from "./components/LearningHeader";
 import LearningControls from "./components/LearningControls";
 import LearningSessionModals from "./components/LearningSessionModals";
-import { goToMaterialSelect, useLearningSession } from "./hooks/useLearningSession";
+import { goToMaterialSelect } from "./hooks/useLearningSession";
+import type { LearningSession } from "./hooks/useLearningSession";
 import { useCharacter } from "./hooks/useCharacter";
 import { learningMockData as mock } from "./data/learningMockData";
 
-// 학습 화면 B: 자료 집중형 (학습 자료 크게 + 오른쪽에 캐릭터 · 웹캠 · AI 문답)
-function LearningPageB() {
-  const session = useLearningSession("material");
+// 학습 화면 B 배치: 자료 집중형 (학습 자료 크게 + 오른쪽에 캐릭터 · 웹캠 · AI 문답). 상태는 LearningPage 가 넘겨준다
+function LearningPageB({ session }: { session: LearningSession }) {
   const { camera, reaction, material } = session;
   const character = useCharacter();
 
@@ -46,6 +46,8 @@ function LearningPageB() {
           {/* AI 문답 패널 (질문/답변 + AI 문제 풀이) */}
           <AiChatPanel
             materialId={material.id}
+            quiz={session.quiz}
+            chat={session.chat}
             onSelectMaterial={goToMaterialSelect}
             size="sm"
             className="relative h-[390px] min-w-0 overflow-hidden rounded-[12px] border-[2px] border-[#DCE4FF] bg-gradient-to-b from-white to-[#EAEEFF] shadow-[0_0_8px_#2B52FF60] sm:col-span-2 lg:h-auto lg:min-h-[280px] lg:flex-1"
