@@ -4,9 +4,10 @@ type ModalFieldProps = {
   onChange: (value: string) => void;
   placeholder?: string;
   type?: "text" | "date" | "time";
+  error?: string;
 };
 
-function ModalField({ label, value, onChange, placeholder, type = "text" }: ModalFieldProps) {
+function ModalField({ label, value, onChange, placeholder, type = "text", error }: ModalFieldProps) {
   return (
     <label className="flex flex-col gap-2.5">
       <span className="text-caption font-medium text-neutral-10">{label}</span>
@@ -19,6 +20,11 @@ function ModalField({ label, value, onChange, placeholder, type = "text" }: Moda
           text-caption font-medium text-neutral-10 placeholder:text-neutral-60
           outline-none transition-colors focus:border-primary-10"
       />
+      {error && (
+        <span role="alert" className="text-caption font-medium text-ter-80">
+          {error}
+        </span>
+      )}
     </label>
   );
 }

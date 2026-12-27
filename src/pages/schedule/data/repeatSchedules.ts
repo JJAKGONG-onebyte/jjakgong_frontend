@@ -1,13 +1,12 @@
 import { addDays, toDateString } from "../../../utils/date";
 import { NewSchedule, Schedule } from "../../../types/schedule";
 
-const REPEAT_COUNTS: Record<string, number> = {
-  매일: 365,
-  매주: 52,
-  매월: 12,
-};
+function getOneYearLater(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return toDateString(new Date(year + 1, month - 1, day));
+}
 
-function getRepeatDate(startDate: string, repeat: string | undefined, index: number) {
+function getRepeatDate(startDate: string, repeat: string, index: number) {
   const [year, month, day] = startDate.split("-").map(Number);
 
   if (repeat === "매월") {
@@ -19,15 +18,30 @@ function getRepeatDate(startDate: string, repeat: string | undefined, index: num
   return toDateString(addDays(new Date(year, month - 1, day), index * interval));
 }
 
-export function createSchedules(newSchedule: NewSchedule, firstId: number): Schedule[] {
-  const { date, repeat } = newSchedule;
-  const count = repeat ? REPEAT_COUNTS[repeat] ?? 1 : 1;
+function getRepeatDates({ date, repeat, repeatEnd }: NewSchedule) {
+  if (!repeat) return [date];
 
-  return Array.from({ length: count }, (_, index) => ({
+  const lastDate = repeatEnd ?? getOneYearLater(date);
+  const dates: string[] = [];
+  for (let next = date; next <= lastDate; next = getRepeatDate(date, repeat, dates.length)) {
+    dates.push(next);
+  }
+  return dates;
+}
+
+export function getRepeatEndError(date: string, repeatEnd: string) {
+  if (date === "" || repeatEnd === "") return undefined;
+  if (repeatEnd < date) return "종료일은 시작 날짜보다 빠를 수 없어요.";
+  if (repeatEnd > getOneYearLater(date)) return "종료일은 시작 날짜부터 1년 안으로 골라주세요.";
+  return undefined;
+}
+
+export function createSchedules(newSchedule: NewSchedule, firstId: number, groupId = firstId): Schedule[] {
+  return getRepeatDates(newSchedule).map((date, index) => ({
     ...newSchedule,
     id: firstId + index,
-    date: getRepeatDate(date, repeat, index),
+    date,
     done: false,
-    repeatGroupId: repeat ? firstId : undefined,
+    repeatGroupId: newSchedule.repeat ? groupId : undefined,
   }));
 }

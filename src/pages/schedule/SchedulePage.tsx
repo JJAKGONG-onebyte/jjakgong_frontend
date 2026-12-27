@@ -6,6 +6,7 @@ import ScheduleAddCard from "./components/ScheduleAddCard";
 import ScheduleFormModal from "./components/ScheduleFormModal";
 import RepeatScopeModal, { RepeatScope } from "./components/RepeatScopeModal";
 import DeleteScheduleModal from "./components/DeleteScheduleModal";
+import DayScheduleModal from "./components/DayScheduleModal";
 import { scheduleMockData as mock } from "./data/scheduleMockData";
 import { createSchedules } from "./data/repeatSchedules";
 import { navigateToMenu } from "../../utils/navigation";
@@ -19,6 +20,7 @@ function SchedulePage() {
   const [schedules, setSchedules] = useState<Schedule[]>(mock.schedules);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [openedDate, setOpenedDate] = useState<string | null>(null);
 
   const todaySchedules = schedules.filter((schedule) => schedule.date === mock.today);
   const editingSchedule = schedules.find((schedule) => schedule.id === editingId);
@@ -37,7 +39,7 @@ function SchedulePage() {
 
   const updateSchedule = (target: Schedule, edited: NewSchedule) => {
     setSchedules((prev) => {
-      if (target.repeat === edited.repeat) {
+      if (target.repeat === edited.repeat && target.repeatEnd === edited.repeatEnd) {
         return prev.map((schedule) => (schedule.id === target.id ? { ...schedule, ...edited } : schedule));
       }
 
@@ -47,9 +49,14 @@ function SchedulePage() {
         const isLater = schedule.date > target.date;
         return schedule.id !== target.id && !(isSameGroup && isLater);
       });
-      const [first, ...rest] = createSchedules(edited, getNextId(prev));
+      const [first, ...rest] = createSchedules(edited, getNextId(prev), target.repeatGroupId);
       return [...others, { ...first, done: target.done }, ...rest];
     });
+  };
+
+  const openEditModal = (id: number) => {
+    setOpenedDate(null);
+    setEditingId(id);
   };
 
   const openDeleteModal = (id: number) => {
@@ -82,7 +89,8 @@ function SchedulePage() {
                 initialMonth={mock.calendarMonth}
                 today={mock.today}
                 schedules={schedules}
-                onScheduleClick={setEditingId}
+                onScheduleClick={openEditModal}
+                onMoreClick={setOpenedDate}
               />
             </div>
           </div>
@@ -93,6 +101,15 @@ function SchedulePage() {
         </div>
       </div>
 
+      {openedDate && (
+        <DayScheduleModal
+          open
+          onClose={() => setOpenedDate(null)}
+          date={openedDate}
+          schedules={schedules.filter((schedule) => schedule.date === openedDate)}
+          onScheduleClick={openEditModal}
+        />
+      )}
       {editingSchedule && (
         <ScheduleFormModal
           key={editingSchedule.id}
