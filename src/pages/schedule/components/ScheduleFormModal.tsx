@@ -4,6 +4,7 @@ import ModalField from "./ModalField";
 import ModalButton from "./ModalButton";
 import PriorityPicker from "./PriorityPicker";
 import RepeatPicker from "./RepeatPicker";
+import { getRepeatEndError } from "../data/repeatSchedules";
 import { NewSchedule, Priority, Schedule } from "../../../types/schedule";
 
 type ScheduleFormModalProps = {
@@ -18,20 +19,22 @@ function ScheduleFormModal({ open, onClose, schedule, onSave, onDelete }: Schedu
   const [title, setTitle] = useState(schedule.title);
   const [date, setDate] = useState(schedule.date);
   const [time, setTime] = useState(schedule.time ?? "");
-  const [dueDate, setDueDate] = useState(schedule.dueDate ?? "");
   const [priority, setPriority] = useState<Priority>(schedule.priority);
   const [repeat, setRepeat] = useState(schedule.repeat ?? "없음");
+  const [repeatEnd, setRepeatEnd] = useState(schedule.repeatEnd ?? "");
 
-  const canSave = title.trim() !== "" && date !== "";
+  const isRepeat = repeat !== "없음";
+  const repeatEndError = isRepeat ? getRepeatEndError(date, repeatEnd) : undefined;
+  const canSave = title.trim() !== "" && date !== "" && !repeatEndError;
 
   const handleSave = () => {
     onSave({
       title: title.trim(),
       date,
       time: time || undefined,
-      dueDate: dueDate || undefined,
       priority,
-      repeat: repeat === "없음" ? undefined : repeat,
+      repeat: isRepeat ? repeat : undefined,
+      repeatEnd: isRepeat && repeatEnd ? repeatEnd : undefined,
     });
     onClose();
   };
@@ -58,7 +61,15 @@ function ScheduleFormModal({ open, onClose, schedule, onSave, onDelete }: Schedu
             <span className="text-caption font-medium text-neutral-10">반복</span>
             <RepeatPicker size="sm" value={repeat} onChange={setRepeat} />
           </label>
-          <ModalField type="date" label="마감일 (선택)" value={dueDate} onChange={setDueDate} />
+          {isRepeat && (
+            <ModalField
+              type="date"
+              label="반복 종료일 (비우면 1년)"
+              value={repeatEnd}
+              onChange={setRepeatEnd}
+              error={repeatEndError}
+            />
+          )}
         </div>
       </div>
 

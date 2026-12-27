@@ -39,7 +39,7 @@ function SchedulePage() {
 
   const updateSchedule = (target: Schedule, edited: NewSchedule) => {
     setSchedules((prev) => {
-      if (target.repeat === edited.repeat) {
+      if (target.repeat === edited.repeat && target.repeatEnd === edited.repeatEnd) {
         return prev.map((schedule) => (schedule.id === target.id ? { ...schedule, ...edited } : schedule));
       }
 
@@ -49,7 +49,7 @@ function SchedulePage() {
         const isLater = schedule.date > target.date;
         return schedule.id !== target.id && !(isSameGroup && isLater);
       });
-      const [first, ...rest] = createSchedules(edited, getNextId(prev));
+      const [first, ...rest] = createSchedules(edited, getNextId(prev), target.repeatGroupId);
       return [...others, { ...first, done: target.done }, ...rest];
     });
   };
