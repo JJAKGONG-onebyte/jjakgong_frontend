@@ -117,3 +117,5 @@ export function useQuiz(materialId: string | null) {
 
   return { items, hasMaterial: Boolean(materialId), canGenerate, cooldownSec, generate, submit };
 }
+
+export type QuizState = ReturnType<typeof useQuiz>;

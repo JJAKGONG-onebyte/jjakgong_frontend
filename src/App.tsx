@@ -1,7 +1,6 @@
 
 import React from "react";
-import LearningPageA from "./pages/learning/LearningPageA";
-import LearningPageB from "./pages/learning/LearningPageB";
+import LearningPage from "./pages/learning/LearningPage";
 import StartLearningModal, { getLearningPath } from "./pages/learning/components/StartLearningModal";
 import StudySettingsPage from "./pages/settings/StudySettingsPage";
 import MaterialsPage from "./pages/materials/MaterialsPage";
@@ -34,13 +33,9 @@ function App() {
   if (path.startsWith("/character")) {
     return <CharacterSettingsPage />;
   }
-// 라우터 도입 전 임시 분기: /studyA 로 접속하면 학습 페이지 A
-  if (path === "/studyA") {
-    return <LearningPageA />;
-  }
-// 라우터 도입 전 임시 분기: /studyB 로 접속하면 학습 페이지 B
-  if (path === "/studyB") {
-    return <LearningPageB />;
+// 라우터 도입 전 임시 분기: /studyA (영상 통화형), /studyB (자료 집중형). 두 모드는 한 페이지 안에서 전환
+  if (path === "/studyA" || path === "/studyB") {
+    return <LearningPage />;
   }
 
 // 라우터 도입 전 임시 분기: /start 로 접속하면 학습 시작 팝업 (홈 페이지가 생기면 홈의 버튼에서 띄우기)

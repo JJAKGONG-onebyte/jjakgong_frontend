@@ -6,13 +6,13 @@ import AiChatPanel from "./components/AiChatPanel";
 import LearningHeader from "./components/LearningHeader";
 import LearningControls from "./components/LearningControls";
 import LearningSessionModals from "./components/LearningSessionModals";
-import { goToMaterialSelect, useLearningSession } from "./hooks/useLearningSession";
+import { goToMaterialSelect } from "./hooks/useLearningSession";
+import type { LearningSession } from "./hooks/useLearningSession";
 import { useCharacter } from "./hooks/useCharacter";
 import { learningMockData as mock } from "./data/learningMockData";
 
-// 학습 화면 A: 영상 통화형 (캐릭터 · 내 웹캠 · AI 문답)
-function LearningPageA() {
-  const session = useLearningSession("video");
+// 학습 화면 A 배치: 영상 통화형 (캐릭터 · 내 웹캠 · AI 문답). 상태는 LearningPage 가 넘겨준다
+function LearningPageA({ session }: { session: LearningSession }) {
   const { camera, reaction, material } = session;
   const character = useCharacter();
   const [showMaterial, setShowMaterial] = useState(false);
@@ -84,6 +84,8 @@ function LearningPageA() {
         {/* AI 문답 패널 (질문/답변 + AI 문제 풀이) */}
         <AiChatPanel
           materialId={material.id}
+          quiz={session.quiz}
+          chat={session.chat}
           onSelectMaterial={goToMaterialSelect}
           size="md"
           className="
