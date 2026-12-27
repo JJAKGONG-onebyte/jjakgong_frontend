@@ -9,7 +9,7 @@ type TodayScheduleCardProps = {
   onToggleDone: (id: number) => void;
 };
 
-const priorityBadges = {
+export const priorityBadges = {
   high: { label: "높음", color: "red" },
   medium: { label: "보통", color: "blue" },
   low: { label: "낮음", color: "gray" },
