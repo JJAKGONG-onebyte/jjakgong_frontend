@@ -28,7 +28,14 @@ function CharacterAvatar({ characterId, colorId, equippedIds, className = "", ar
   );
 
   // 캐릭터: 발바닥(아래) 기준 · 가운데 정렬, 원본 크기 그대로 (입히는 그림과 같은 배율)
-  const bodyWidthPct = (character.bodySize.width / WEAR_CANVAS.width) * 100;
+  const { bodySize, noBangsFace } = character;
+  const bodyWidthPct = (bodySize.width / WEAR_CANVAS.width) * 100;
+  const bodyLeft = (WEAR_CANVAS.width - bodySize.width) / 2; // 상자 안 전신 그림의 왼쪽 위 (px)
+  const bodyTop = WEAR_CANVAS.height - bodySize.height;
+
+  // 앞머리 아이템을 쓰면 기본 앞머리를 '앞머리 없는 얼굴'로 덮는다
+  const wearingBangs = layers.some((item) => item.category === "hair");
+  const showNoBangsFace = wearingBangs && noBangsFace;
 
   const renderLayer = (item: (typeof layers)[number]) => (
     <img key={item.id} src={item.wearImage} alt="" className="pointer-events-none absolute inset-0 h-full w-full" />
@@ -48,6 +55,18 @@ function CharacterAvatar({ characterId, colorId, equippedIds, className = "", ar
         className="absolute bottom-0"
         style={{ width: `${bodyWidthPct}%`, left: `${(100 - bodyWidthPct) / 2}%` }}
       />
+      {showNoBangsFace && (
+        <img
+          src={noBangsFace.image}
+          alt=""
+          className="pointer-events-none absolute"
+          style={{
+            left: `${((bodyLeft + noBangsFace.x) / WEAR_CANVAS.width) * 100}%`,
+            top: `${((bodyTop + noBangsFace.y) / WEAR_CANVAS.height) * 100}%`,
+            width: `${(noBangsFace.width / WEAR_CANVAS.width) * 100}%`,
+          }}
+        />
+      )}
       {layers.filter((item) => !item.behind).map(renderLayer)}
     </div>
   );
