@@ -72,6 +72,7 @@ npm start
 | 초기 캐릭터 선택 | /signup/character | 회원가입 후 캐릭터 선택 화면 (최초 1회) |
 | 로그인 | /login | 이메일·비밀번호 로그인 화면 |
 | 비밀번호 재설정 | /login/reset | 비밀번호 재설정 화면 |
+| 새 비밀번호 설정 | /login/reset/new?token=demo | 메일 링크로 들어오는 새 비밀번호 입력 · 변경 완료 화면 (`?token=expired` 또는 토큰 없음 → 링크 만료 화면) |
 | 홈 | /home | 홈 대시보드 화면 |
 | 일정 관리 | /schedules | 일정 관리 화면 |
 
