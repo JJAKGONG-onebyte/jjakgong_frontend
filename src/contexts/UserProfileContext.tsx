@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
-import { CHARACTER_ITEMS, toggleEquipIds } from "../pages/mypage/data/characterItems";
+import { CHARACTER_ITEMS, normalizeEquipIds, toggleEquipIds } from "../pages/mypage/data/characterItems";
 import { CHARACTER_COLORS, DEFAULT_COLOR_ID } from "../pages/character/data/characterColors";
 
 export type CharacterId = "jjaki" | "kkongi";
@@ -32,8 +32,9 @@ function loadProfile(): UserProfile {
       characterColor: CHARACTER_COLORS.some((c) => c.id === parsed.characterColor)
         ? (parsed.characterColor as string)
         : DEFAULT_COLOR_ID,
+      // 예전 규칙(앞머리 + 포니테일 같이 착용 등)으로 저장된 값도 지금 규칙에 맞게 정리
       equippedItemIds: Array.isArray(parsed.equippedItemIds)
-        ? parsed.equippedItemIds.filter((id) => CHARACTER_ITEMS.some((item) => item.id === id))
+        ? normalizeEquipIds(parsed.equippedItemIds.filter((id) => CHARACTER_ITEMS.some((item) => item.id === id)))
         : DEFAULT_PROFILE.equippedItemIds,
     };
   } catch {
